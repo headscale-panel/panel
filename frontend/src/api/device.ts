@@ -16,6 +16,9 @@
  */
 
 import type {
+  AuthSessionReq,
+  BackfillIPsReq,
+  BackfillIPsRes,
   CreatePreAuthKeyReq,
   CreatePreAuthKeyRes,
   DeleteDeviceReq,
@@ -29,6 +32,7 @@ import type {
   ListDevicesRes,
   ListPreAuthKeysReq,
   ListPreAuthKeysRes,
+  RegisterAuthReq,
   RegisterDeviceReq,
   RegisterDeviceRes,
   RenameDeviceReq,
@@ -109,6 +113,7 @@ export const deviceApi = {
         reusable: req.reusable ?? false,
         ephemeral: req.ephemeral ?? false,
         expiration: req.expiration,
+        acl_tags: req.acl_tags,
       },
     }),
 
@@ -117,4 +122,29 @@ export const deviceApi = {
 
   deletePreAuthKey: (req: DeletePreAuthKeyReq) =>
     request<RespType<void>>({ url: `/preauthkeys/${req.id}`, method: 'DELETE' }),
+
+  approveAuth: (req: AuthSessionReq) =>
+    request<RespType<{ message: string }>>({ url: '/devices/auth/approve', method: 'POST', data: req }),
+
+  rejectAuth: (req: AuthSessionReq) =>
+    request<RespType<{ message: string }>>({ url: '/devices/auth/reject', method: 'POST', data: req }),
+
+  registerAuth: (req: RegisterAuthReq) =>
+    request<RespType<RegisterDeviceRes>>({ url: '/devices/auth/register', method: 'POST', data: req }),
+
+  backfillIPs: (req?: BackfillIPsReq) =>
+    request<RespType<BackfillIPsRes>>({ url: '/devices/backfill-ips', method: 'POST', data: req ?? {} }),
+
+  setApproval: (id: string, approved: boolean) =>
+    request<RespType<{ approved: boolean }>>({
+      url: `/devices/${id}/approval`,
+      method: 'PUT',
+      data: { approved },
+    }),
+
+  updateClient: (id: string) =>
+    request<RespType<{ message: string }>>({
+      url: `/devices/${id}/update-client`,
+      method: 'POST',
+    }),
 };

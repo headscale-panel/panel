@@ -27,7 +27,9 @@ import { useEffect, useState } from 'react';
 import { connectionApi, idpApi, panelSSOApi, roleApi } from '@/api';
 import DashboardLayout from '@/components/DashboardLayout';
 import DerpManagement from '@/components/settings/DerpManagement';
+import { HeadscaleAPIKeysPanel } from '@/components/settings/HeadscaleAPIKeysPanel';
 import HeadscaleConfigPanel from '@/components/settings/HeadscaleConfigPanel';
+import { HeadscaleOAuthClientsPanel } from '@/components/settings/HeadscaleOAuthClientsPanel';
 import { useTranslation } from '@/i18n/index';
 
 const SETTINGS_TOUR_TAB_EVENT = 'guide-tour:settings-tab';
@@ -532,6 +534,34 @@ export default function Settings() {
                   description={t.settingsExtra.derp.description}
                 >
                   <DerpManagement />
+                </SectionCard>
+              ),
+            },
+
+            /* ── Headscale API Keys ─────────────────────── */
+            {
+              key: 'apikeys',
+              label: 'API Keys',
+              children: (
+                <SectionCard
+                  title="Headscale API Keys"
+                  description="Create, expire, and delete Headscale server API keys."
+                >
+                  <HeadscaleAPIKeysPanel message={message} />
+                </SectionCard>
+              ),
+            },
+
+            /* ── Headscale OAuth Clients ────────────────── */
+            {
+              key: 'oauth-clients',
+              label: 'OAuth Clients',
+              children: (
+                <SectionCard
+                  title="Headscale OAuth Clients"
+                  description="Manage Headscale v0.30 OAuth clients and scopes."
+                >
+                  <HeadscaleOAuthClientsPanel message={message} />
                 </SectionCard>
               ),
             },

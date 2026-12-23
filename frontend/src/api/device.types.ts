@@ -67,11 +67,12 @@ export interface ListPreAuthKeysReq {
 export type ListPreAuthKeysRes = PreAuthKey[];
 
 export interface CreatePreAuthKeyReq {
-  hs_user_id: number;
+  hs_user_id?: number;
   reusable?: boolean;
   ephemeral?: boolean;
   /** A Go duration ("24h") or an RFC3339 timestamp. */
   expiration?: string;
+  acl_tags?: string[];
 }
 export type CreatePreAuthKeyRes = PreAuthKey;
 
@@ -81,4 +82,22 @@ export interface ExpirePreAuthKeyReq {
 
 export interface DeletePreAuthKeyReq {
   id: string;
+}
+
+export interface AuthSessionReq {
+  auth_id: string;
+}
+
+export interface RegisterAuthReq {
+  auth_id: string;
+  hs_user_id: number;
+}
+
+export interface BackfillIPsReq {
+  confirmed?: boolean;
+}
+
+export interface BackfillIPsRes {
+  changes: string[];
+  confirmed: boolean;
 }

@@ -38,7 +38,8 @@ readonly HS_EXTRA_RECORDS_FILE="${HS_LIB_DIR}/extra-records.json"
 # Upstream repository and image naming
 readonly DEFAULT_HS_REPO_URL="https://github.com/juanfont/headscale.git"
 readonly HS_REPO_URL="${HS_REPO_URL:-${DEFAULT_HS_REPO_URL}}"
-readonly DEFAULT_HEADSCALE_RELEASE_IMAGE="ghcr.io/juanfont/headscale:0.30.0"
+readonly DEFAULT_HEADSCALE_VERSION="0.30.0-beta.1"
+readonly DEFAULT_HEADSCALE_RELEASE_IMAGE="ghcr.io/juanfont/headscale:${DEFAULT_HEADSCALE_VERSION}"
 readonly HS_DEV_IMAGE_REPO="headscale-panel-dev/headscale"
 readonly HS_ALPINE_BASE_IMAGE="alpine:3.20"
 readonly COMMIT_SHORT_LEN=7
@@ -73,7 +74,7 @@ readonly PANEL_SETUP_STATUS_PATH="/panel/api/v1/setup/status"
 readonly PANEL_SETUP_INIT_PATH="/panel/api/v1/setup/init"
 
 # Dev bootstrap defaults
-readonly DEFAULT_DEV_PROFILE="main"
+readonly DEFAULT_DEV_PROFILE="${DEFAULT_HEADSCALE_VERSION}"
 readonly DEFAULT_PANEL_MODE="container"
 readonly PANEL_MODE_CONTAINER="container"
 readonly PANEL_MODE_HOST="host"

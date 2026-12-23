@@ -17,7 +17,6 @@ import type {
   ConfigOwnershipMode,
   GetConfigRes,
   PreviewConfigRes,
-  RunningConfigRes,
   UpdateConfigReq,
   UpdateConfigRes,
   UpdateModeReq,
@@ -27,13 +26,6 @@ import request from '@/lib/request';
 
 export const headscaleConfigApi = {
   get: () => request<RespType<GetConfigRes>>({ url: '/system/config/headscale', method: 'GET' }),
-
-  getRunning: (docs = true) =>
-    request<RespType<RunningConfigRes>>({
-      url: '/system/config/headscale/running',
-      method: 'GET',
-      params: { docs },
-    }),
 
   update: (req: UpdateConfigReq) =>
     request<RespType<UpdateConfigRes>>({ url: '/system/config/headscale', method: 'PUT', data: req }),

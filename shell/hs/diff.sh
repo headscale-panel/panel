@@ -8,7 +8,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "${SCRIPT_DIR}/../lib/env.sh"
 
 readonly OLD_REF="${1:-$(read_adapted_commit)}"
-readonly NEW_REF="${2:-main}"
+readonly NEW_REF="${2:-v${DEFAULT_HEADSCALE_VERSION}}"
 
 command -v git >/dev/null 2>&1 || die "git is required"
 command -v python3 >/dev/null 2>&1 || die "python3 is required"

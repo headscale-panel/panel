@@ -146,4 +146,16 @@ export const aclApi = {
       url: '/policy/access-check',
       method: 'GET',
     }),
+
+  reload: () =>
+    request<RespType<{ message: string }>>({
+      url: '/policy/reload',
+      method: 'POST',
+    }),
+
+  listTags: () =>
+    request<RespType<{ items: Array<{ tag: string; inPolicy: boolean; nodeCount: number }> }>>({
+      url: '/policy/tags',
+      method: 'GET',
+    }),
 };

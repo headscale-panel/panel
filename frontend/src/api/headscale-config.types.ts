@@ -92,9 +92,4 @@ export interface UpdateModeReq {
   mode: ConfigOwnershipMode;
 }
 
-export interface RunningConfigRes {
-  yaml: string;
-  docs: boolean;
-}
-
 export type GetConfigRes = HeadscaleConfigView;

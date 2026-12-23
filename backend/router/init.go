@@ -175,10 +175,16 @@ func registerNetworkRoutes(g *gin.RouterGroup) {
 	g.GET("/devices", deviceRead, devices.List)
 	g.GET("/devices/:nodeID", deviceRead, devices.Get)
 	g.POST("/devices/register", middleware.PermissionAnyMiddleware(constants.PermNetworkDeviceCreate, constants.PermNetworkDeviceCreateSelf), devices.Register)
+	g.POST("/devices/auth/approve", middleware.PermissionMiddleware(constants.PermNetworkDeviceUpdate), devices.ApproveAuth)
+	g.POST("/devices/auth/reject", middleware.PermissionMiddleware(constants.PermNetworkDeviceUpdate), devices.RejectAuth)
+	g.POST("/devices/auth/register", middleware.PermissionMiddleware(constants.PermNetworkDeviceCreate), devices.RegisterAuth)
+	g.POST("/devices/backfill-ips", middleware.PermissionMiddleware(constants.PermNetworkDeviceUpdate), devices.BackfillIPs)
 	g.POST("/devices/:nodeID/rename", middleware.PermissionAnyMiddleware(constants.PermNetworkDeviceUpdate, constants.PermNetworkDeviceUpdateSelf), devices.Rename)
 	g.DELETE("/devices/:nodeID", middleware.PermissionAnyMiddleware(constants.PermNetworkDeviceDelete, constants.PermNetworkDeviceDeleteSelf), devices.Delete)
 	g.POST("/devices/:nodeID/expire", middleware.PermissionAnyMiddleware(constants.PermNetworkDeviceUpdate, constants.PermNetworkDeviceUpdateSelf), devices.Expire)
 	g.POST("/devices/:nodeID/tags", middleware.PermissionMiddleware(constants.PermNetworkDeviceTags), devices.SetTags)
+	g.PUT("/devices/:nodeID/approval", middleware.PermissionMiddleware(constants.PermNetworkDeviceUpdate), devices.SetApproval)
+	g.POST("/devices/:nodeID/update-client", middleware.PermissionMiddleware(constants.PermNetworkDeviceUpdate), devices.UpdateClient)
 
 	g.GET("/preauthkeys", middleware.PermissionAnyMiddleware(constants.PermNetworkKeyList, constants.PermNetworkKeyCreateSelf), devices.ListPreAuthKeys)
 	g.POST("/preauthkeys", middleware.PermissionAnyMiddleware(constants.PermNetworkKeyCreate, constants.PermNetworkKeyCreateSelf), devices.CreatePreAuthKey)
@@ -213,6 +219,8 @@ func registerPolicyRoutes(g *gin.RouterGroup) {
 	g.POST("/policy/sync-resources", policyWrite, acl.SyncResourcesAsHosts)
 	g.GET("/policy/revisions", policyRead, acl.ListPolicies)
 	g.POST("/policy/revisions/:id/apply", policyWrite, acl.Apply)
+	g.POST("/policy/reload", policyWrite, acl.Reload)
+	g.GET("/policy/tags", policyRead, acl.ListTags)
 
 	resources := controllers.NewResourceController()
 	g.GET("/resources", middleware.PermissionMiddleware(constants.PermACLResourceList), resources.List)
@@ -243,7 +251,6 @@ func registerSystemRoutes(g *gin.RouterGroup, idpController *controllers.IdPCont
 
 	hsConfig := controllers.NewHeadscaleConfigController()
 	g.GET("/system/config/headscale", configRead, hsConfig.Get)
-	g.GET("/system/config/headscale/running", configRead, hsConfig.Running)
 	g.PUT("/system/config/headscale", configWrite, hsConfig.Update)
 	g.POST("/system/config/headscale/preview", configWrite, hsConfig.Preview)
 	g.GET("/system/config/headscale/deployments", configRead, hsConfig.Deployments)
@@ -270,6 +277,17 @@ func registerSystemRoutes(g *gin.RouterGroup, idpController *controllers.IdPCont
 	g.POST("/system/hs/start", lifecyclePerm, lifecycle.Start)
 	g.POST("/system/hs/stop", lifecyclePerm, lifecycle.Stop)
 	g.POST("/system/hs/restart", lifecyclePerm, lifecycle.Restart)
+
+	hsAPIKeys := controllers.NewHeadscaleAPIKeyController()
+	g.GET("/system/hs/apikeys", configRead, hsAPIKeys.List)
+	g.POST("/system/hs/apikeys", configWrite, hsAPIKeys.Create)
+	g.POST("/system/hs/apikeys/expire", configWrite, hsAPIKeys.Expire)
+	g.DELETE("/system/hs/apikeys/:prefix", configWrite, hsAPIKeys.Delete)
+
+	hsOAuth := controllers.NewHeadscaleOAuthClientController()
+	g.GET("/system/hs/oauth-clients", configRead, hsOAuth.List)
+	g.POST("/system/hs/oauth-clients", configWrite, hsOAuth.Create)
+	g.DELETE("/system/hs/oauth-clients/:id", configWrite, hsOAuth.Delete)
 
 	health := controllers.NewHealthController()
 	g.GET("/system/health", middleware.PermissionMiddleware(constants.PermSystemHealthView), health.Get)

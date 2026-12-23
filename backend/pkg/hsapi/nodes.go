@@ -152,6 +152,26 @@ func (c *Client) RegisterNode(ctx context.Context, userName, authKey string) (*N
 	return &out.Node, nil
 }
 
+// BackfillNodeIPs triggers IP backfill for nodes missing v4/v6 addresses.
+func (c *Client) BackfillNodeIPs(ctx context.Context, confirmed bool) ([]string, error) {
+	q := url.Values{}
+	q.Set("confirmed", strconv.FormatBool(confirmed))
+
+	raw, err := c.do(ctx, "backfilling node IPs", http.MethodPost, "/api/v1/node/backfillips", q, nil)
+	if err != nil {
+		return nil, err
+	}
+	if confirmed {
+		c.Invalidate()
+	}
+
+	var out BackfillNodeIPsOutputBody
+	if err := unmarshal(raw, "backfilling node IPs", &out); err != nil {
+		return nil, err
+	}
+	return out.Changes, nil
+}
+
 func (c *Client) nodeWrite(ctx context.Context, op, method, path string, body any) (*Node, error) {
 	raw, err := c.do(ctx, op, method, path, nil, body)
 	if err != nil {

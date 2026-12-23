@@ -118,6 +118,60 @@ export interface IdPState {
   enabled_at?: string;
 }
 
+// ─── Headscale API Keys ──────────────────────────────────────────────────────
+
+export interface HeadscaleAPIKey {
+  id: string;
+  prefix: string;
+  expiration?: string;
+  createdAt?: string;
+  lastSeen?: string;
+}
+
+export interface ListHeadscaleAPIKeysRes {
+  items: HeadscaleAPIKey[];
+}
+
+export interface CreateHeadscaleAPIKeyReq {
+  expiration?: string;
+}
+
+export interface CreateHeadscaleAPIKeyRes {
+  api_key: string;
+}
+
+export interface ExpireHeadscaleAPIKeyReq {
+  id?: number;
+  prefix?: string;
+}
+
+// ─── Headscale OAuth Clients (/api/headscale/v0) ─────────────────────────────
+
+export interface HeadscaleOAuthClient {
+  id: string;
+  description: string;
+  scopes: string[];
+  tags: string[];
+  createdBy?: { id: string; name: string; displayName?: string } | null;
+  created?: string | null;
+  state: string;
+  revoked?: string | null;
+}
+
+export interface CreatedHeadscaleOAuthClient extends HeadscaleOAuthClient {
+  key: string;
+}
+
+export interface ListHeadscaleOAuthClientsRes {
+  items: HeadscaleOAuthClient[];
+}
+
+export interface CreateHeadscaleOAuthClientReq {
+  description?: string;
+  scopes: string[];
+  tags?: string[];
+}
+
 export type GetIdPStateRes = IdPState;
 
 export interface SetIdPEnabledReq {

@@ -364,6 +364,20 @@ export default function ACL() {
             <Tooltip title={t.common.actions.refresh}>
               <Button icon={<ReloadOutlined spin={saving} />} onClick={loadData} disabled={saving} />
             </Tooltip>
+            <Button
+              onClick={async () => {
+                try {
+                  await aclApi.reload();
+                  message.success('Policy reloaded');
+                  void loadData();
+                } catch (err: any) {
+                  message.error(err?.message || 'Policy reload failed');
+                }
+              }}
+              disabled={saving}
+            >
+              Reload
+            </Button>
             <Button data-tour-id="acl-sync" icon={<DatabaseOutlined />} onClick={handleSyncResources} disabled={saving}>{t.acl.syncResources}</Button>
             <Button data-tour-id="acl-json" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.jsonEditor}</Button>
             <Button

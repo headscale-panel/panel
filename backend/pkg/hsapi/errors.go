@@ -99,6 +99,12 @@ type problem struct {
 	Detail string `json:"detail"`
 }
 
+// v1Status is the grpc-gateway compatible error body /api/v1 returns in 0.30.0-beta.1+.
+type v1Status struct {
+	Code    int32  `json:"code"`
+	Message string `json:"message"`
+}
+
 func kindForStatus(status int) Kind {
 	switch status {
 	case http.StatusBadRequest, http.StatusUnprocessableEntity:
@@ -139,7 +145,8 @@ func codeForKind(k Kind) string {
 }
 
 // newHTTPError builds an *Error from a non-2xx response. The body is decoded as
-// an RFC 9457 problem when possible; otherwise the raw text becomes the detail.
+// an RFC 9457 problem or a v1 Status when possible; otherwise the raw text
+// becomes the detail.
 func newHTTPError(op string, status int, body []byte) *Error {
 	kind := kindForStatus(status)
 
@@ -150,6 +157,14 @@ func newHTTPError(op string, status int, body []byte) *Error {
 			detail = d
 		} else if d := strings.TrimSpace(p.Title); d != "" {
 			detail = d
+		}
+	}
+	if detail == strings.TrimSpace(string(body)) {
+		var s v1Status
+		if err := json.Unmarshal(body, &s); err == nil {
+			if m := strings.TrimSpace(s.Message); m != "" {
+				detail = m
+			}
 		}
 	}
 	if len(detail) > 512 {

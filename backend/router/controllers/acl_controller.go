@@ -391,3 +391,22 @@ func (c *ACLController) Apply(ctx *gin.Context) {
 	}
 	unifyerror.Success(ctx, nil)
 }
+
+// Reload reloads the policy from disk (file mode).
+func (c *ACLController) Reload(ctx *gin.Context) {
+	if err := services.ACLService.ReloadPolicy(ctx.Request.Context(), ctx.GetUint("userID")); err != nil {
+		unifyerror.Fail(ctx, err)
+		return
+	}
+	unifyerror.Success(ctx, gin.H{"message": "policy reloaded"})
+}
+
+// ListTags returns all ACL tags and their associated nodes.
+func (c *ACLController) ListTags(ctx *gin.Context) {
+	tags, err := services.ACLService.ListTags(ctx.Request.Context(), ctx.GetUint("userID"))
+	if err != nil {
+		unifyerror.Fail(ctx, err)
+		return
+	}
+	unifyerror.Success(ctx, gin.H{"items": tags})
+}

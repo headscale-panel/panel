@@ -23,7 +23,7 @@
 | **后端开发** | `backend:dev`、`backend:build`、`backend:vet`、`backend:tidy` | 运行、编译、静态检查与整理 Go 后端依赖 |
 | **前端开发** | `frontend:install`、`frontend:dev`、`frontend:build`、`frontend:check`、`frontend:lint`、`frontend:lint:fix` | 安装依赖、启动 Vite 热重载、类型检查、Lint 与构建 |
 | **全量门禁与构建** | `check`、`build`、`build:docker` | 一键运行前后端全部检查 + Headscale 漂移检测，或构建二进制/生产镜像 |
-| **开发栈（正式镜像模式）** | `dev:up`、`dev:up:host`、`dev:up:fresh` | **默认设计模式**：直接拉取并运行最新正式版 Headscale 镜像（如 `ghcr.io/juanfont/headscale:0.30.0`） |
+| **开发栈（正式镜像模式）** | `dev:up`、`dev:up:host`、`dev:up:fresh` | **默认设计模式**：直接拉取并运行最新正式版 Headscale 镜像（如 `ghcr.io/juanfont/headscale:0.30.0-beta.1`） |
 | **开发栈（源码构建模式）** | `dev:up:source`、`dev:up:host:source`、`dev:up:fresh:source` | **临时过渡模式**：在 Headscale `0.30.0` 尚未正式发版前，自动按 `AdaptedHeadscaleCommit` 拉取源码通过 Docker 构建本地镜像并启动 |
 | **开发栈运维** | `dev:verify`、`dev:logs`、`dev:down`、`dev:down:volumes`、`dev:reset` | 端到端网络隔离/路由断言、查看日志、停止环境或彻底清空 `dev-data/` 与卷 |
 | **开发栈子模块** | `dev:check-deps`、`dev:prepare`、`dev:clean-hs-state`、`dev:ensure-hs-image`、`dev:build-panel`、`dev:start`、`dev:bootstrap:{apikey,identities,clients,panel}` | 可独立运行的底层模块脚本，由上层 `dev:up*` 按序组合 |
@@ -39,7 +39,7 @@
 ```text
 dev-data/
 ├── headscale/
-│   ├── etc/config.yaml         # 首次由 shell/docker/dev/headscale/config.main.yaml.tpl 初始化
+│   ├── etc/config.yaml         # 首次由 shell/docker/dev/headscale/config.0.30.0-beta.1.yaml.tpl 初始化
 │   └── lib/                    # Headscale SQLite 数据库、密钥与 extra-records.json
 ├── panel/                      # Panel SQLite 数据库与 RS256 签名密钥
 ├── influxdb/                   # InfluxDB 2 时序数据

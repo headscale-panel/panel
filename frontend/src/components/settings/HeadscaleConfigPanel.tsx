@@ -17,7 +17,6 @@ import type { MessageInstance } from 'antd/es/message/interface';
 import type { ConfigField, ConfigOwnershipMode, HeadscaleConfigView } from '@/api/headscale-config.types';
 import {
   CloseOutlined,
-  CodeOutlined,
   EyeOutlined,
   PlusOutlined,
   ReloadOutlined,
@@ -95,8 +94,6 @@ export default function HeadscaleConfigPanel({ message }: { message: MessageInst
   const [switchingMode, setSwitchingMode] = useState(false);
   const [preview, setPreview] = useState<string | null>(null);
   const [previewLoading, setPreviewLoading] = useState(false);
-  const [runningYaml, setRunningYaml] = useState<string | null>(null);
-  const [runningLoading, setRunningLoading] = useState(false);
 
   const { loading, refresh } = useRequest(() => headscaleConfigApi.get(), {
     onSuccess: (data) => {
@@ -168,18 +165,6 @@ export default function HeadscaleConfigPanel({ message }: { message: MessageInst
       message.error((error as Error)?.message || t.common.errors.requestFailed);
     } finally {
       setPreviewLoading(false);
-    }
-  };
-
-  const handleViewRunning = async () => {
-    setRunningLoading(true);
-    try {
-      const result = await headscaleConfigApi.getRunning(true);
-      setRunningYaml(result?.yaml ?? '');
-    } catch (error: unknown) {
-      message.error((error as Error)?.message || t.common.errors.requestFailed);
-    } finally {
-      setRunningLoading(false);
     }
   };
 
@@ -312,13 +297,6 @@ export default function HeadscaleConfigPanel({ message }: { message: MessageInst
       <Card>
         <Space className="w-full" style={{ justifyContent: 'flex-end' }}>
           <Button
-            icon={<CodeOutlined />}
-            loading={runningLoading}
-            onClick={handleViewRunning}
-          >
-            {t.settings.hsconfig.runningButton}
-          </Button>
-          <Button
             icon={<EyeOutlined />}
             loading={previewLoading}
             onClick={handlePreview}
@@ -345,16 +323,6 @@ export default function HeadscaleConfigPanel({ message }: { message: MessageInst
         onCancel={() => setPreview(null)}
       >
         <pre className="text-12px whitespace-pre-wrap max-h-60vh overflow-auto">{preview}</pre>
-      </Modal>
-
-      <Modal
-        open={runningYaml !== null}
-        title={t.settings.hsconfig.runningTitle}
-        width={YAML_MODAL_WIDTH}
-        footer={null}
-        onCancel={() => setRunningYaml(null)}
-      >
-        <pre className="text-12px whitespace-pre-wrap max-h-60vh overflow-auto">{runningYaml}</pre>
       </Modal>
     </Space>
   );

@@ -7,7 +7,7 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # shellcheck source=../lib/env.sh
 source "${SCRIPT_DIR}/../lib/env.sh"
 
-readonly REF="${1:-main}"
+readonly REF="${1:-v${DEFAULT_HEADSCALE_VERSION}}"
 
 command -v git >/dev/null 2>&1 || die "git is required"
 command -v go >/dev/null 2>&1 || die "go is required"
@@ -26,10 +26,10 @@ readonly FULL_SHA="$(git -C "${WORK}/hs" rev-parse HEAD)"
 mkdir -p "${HS_SPEC_DIR}"
 readonly OUT_SPEC="${HS_SPEC_DIR}/headscale-${SHORT}.yaml"
 
-log_info "generating OpenAPI 3.0.3 document (commit ${SHORT})"
+log_info "generating OpenAPI 3.1 document (commit ${SHORT})"
 (
     cd "${WORK}/hs"
-    go run ./cmd/gen-openapi -downgrade "${OUT_SPEC}"
+    go run ./cmd/gen-openapi -api v1 -client "${OUT_SPEC}"
 )
 
 log_ok "wrote ${OUT_SPEC}"

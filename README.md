@@ -142,7 +142,7 @@ networks:
       - '8080'
     command: serve
     healthcheck:
-      test: ["CMD", "headscale", "health"]
+      test: ["CMD", "headscale", "debug", "health"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -186,7 +186,7 @@ mkdir -p headscale/config headscale/data panel/data
 docker compose up -d
 
 # Generate a Headscale API key (run after first startup)
-docker exec headscale headscale apikeys create
+docker exec headscale headscale api keys create
 ```
 
 On first access (`http://localhost:8090` or your reverse-proxy address), the setup wizard will open. In the **Connection** step, fill in:
@@ -376,10 +376,10 @@ commit. Before upgrading Headscale, check this table.
 
 | Item                  | Value                                                                                                                                                         |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Adapted commit        | `juanfont/headscale@0c304b0632db524356e940fc74dc6230e790d11d`                                                                                                 |
-| Adapted version       | `0.30.0-dev`                                                                                                                                                  |
+| Adapted commit        | `juanfont/headscale@69349bdcd3f301592a8c364491109876859ac257`                                                                                                 |
+| Adapted version       | `0.30.0-beta.1`                                                                                                                                               |
 | Gate                  | capability probe — `/api/v1/health` responding means ≥ 0.30. The `/version` string is never used as a gate because dev builds report an empty or `dev` value. |
-| APIs used             | `/api/v1/{apikey,auth,config,health,node,policy,preauthkey,user}`                                                                                             |
+| APIs used             | `/api/v1/{apikey,auth,health,node,policy,preauthkey,user}`                                                                                                    |
 | Not used              | `/api/v2/oauth`, `/api/v2/keys` writes, `PATCH /api/v2/tailnet/-/settings` (upstream returns 501)                                                             |
 
 Upgrading Headscale is managed via `mise`:
@@ -449,7 +449,7 @@ crosses until the route is approved, which is exactly what `verify.sh` checks:
 
 > Cross-bridge traffic is relayed through a DERP server, so the two clients need
 > outbound internet access to `controlplane.tailscale.com`. For a fully offline
-> setup, replace `derp.urls` in `shell/docker/dev/headscale/config.main.yaml.tpl`
+> setup, replace `derp.urls` in `shell/docker/dev/headscale/config.0.30.0-beta.1.yaml.tpl`
 > with your own DERP map.
 
 ### Profile

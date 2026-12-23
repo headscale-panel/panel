@@ -8,14 +8,14 @@ package hsapi
 const (
 	// AdaptedHeadscaleCommit is the upstream commit this panel's client and
 	// config registry were written against.
-	AdaptedHeadscaleCommit = "0c304b0632db524356e940fc74dc6230e790d11d"
+	AdaptedHeadscaleCommit = "69349bdcd3f301592a8c364491109876859ac257"
 
 	// AdaptedHeadscaleVersion is informational only. Dev builds report an empty
 	// or "dev" version, so it is never used as a gate.
-	AdaptedHeadscaleVersion = "0.30.0-dev"
+	AdaptedHeadscaleVersion = "0.30.0-beta.1"
 
 	// AdaptedAPIProfile records how much of the upstream API surface is used.
-	AdaptedAPIProfile = "v1-full"
+	AdaptedAPIProfile = "v1+v0-full"
 )
 
 // BaselineStatus classifies a running server against AdaptedHeadscaleCommit.

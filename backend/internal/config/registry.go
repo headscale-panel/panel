@@ -112,19 +112,29 @@ var Registry = []FieldRule{
 		Note: "Public URL clients use to reach this headscale."},
 	{Key: "listen_addr", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "server"},
 	{Key: "metrics_listen_addr", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "server"},
-	{Key: "ephemeral_node_inactivity_timeout", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server"},
-	{Key: "disable_check_updates", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "server"},
-	{Key: "randomize_client_port", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "trusted_proxies", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "check_updates", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "node.device_approval", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "node.expiry", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "node.ephemeral.inactivity_timeout", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "node.routes.ha.probe_interval", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "node.routes.ha.probe_timeout", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "auto_update.enabled", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "auto_update.check_client_versions", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "api.cors.allowed_origins", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "api.rate_limit.requests", Kind: KindInt, Owner: Managed, Tier: TierConfigFile, Section: "server"},
+	{Key: "api.rate_limit.window", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server"},
 
 	// ── tls ───────────────────────────────────────────────────────────────────
-	// 0.30 nests these under tls:, unlike 0.29's flat tls_* keys.
+	// 0.30 nests these under tls: and tls.acme:, unlike 0.29's flat tls_* keys.
 	{Key: "tls.cert_path", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
 	{Key: "tls.key_path", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
-	{Key: "tls.letsencrypt_hostname", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
-	{Key: "tls.letsencrypt_cache_dir", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
-	{Key: "tls.letsencrypt_challenge_type", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
-	{Key: "tls.letsencrypt_listen", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
-	{Key: "tls.alpn_allowed_protocols", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
+	{Key: "tls.acme.hostname", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
+	{Key: "tls.acme.challenge_type", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
+	{Key: "tls.acme.http_listen_addr", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
+	{Key: "tls.acme.url", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
+	{Key: "tls.acme.email", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
+	{Key: "tls.acme.cache_dir", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "tls"},
 
 	// ── noise ─────────────────────────────────────────────────────────────────
 	// The key path is ReadOnly: pointing headscale at a different key file would
@@ -146,17 +156,14 @@ var Registry = []FieldRule{
 	{Key: "derp.server.region_name", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.server.stun_listen_addr", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.server.verify_clients", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
-	{Key: "derp.server.automatically_add_embedded_derp_region", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
+	{Key: "derp.server.add_region_to_map", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.server.private_key_path", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.server.ipv4", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.server.ipv6", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.urls", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
 	{Key: "derp.paths", Kind: KindStrings, Owner: Managed, Tier: TierHotFile, Section: "derp",
-		Note: "Re-read every derp.update_frequency (3h by default)."},
-	{Key: "derp.auto_update_enabled", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
-	{Key: "derp.update_frequency", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
-	{Key: "derp.ipv4", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "derp"},
-	{Key: "derp.ipv6", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "derp"},
+		Note: "Re-read every derp.refresh_interval (3h by default)."},
+	{Key: "derp.refresh_interval", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "derp"},
 
 	// ── database ──────────────────────────────────────────────────────────────
 	// All ReadOnly. Writing these wrong makes headscale fail to start, and the
@@ -179,8 +186,8 @@ var Registry = []FieldRule{
 	{Key: "database.postgres.max_idle_conns", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapNever, Tier: TierConfigFile, Section: "database"},
 	{Key: "database.postgres.conn_max_idle_time_secs", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapNever, Tier: TierConfigFile, Section: "database"},
 
-	// ── preauth_keys ──────────────────────────────────────────────────────────
-	{Key: "preauth_keys.revoked_retention", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server",
+	// ── credentials ───────────────────────────────────────────────────────────
+	{Key: "credentials.revoked_retention", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "server",
 		Note: "How long soft-revoked pre-auth keys and OAuth clients are kept before deletion."},
 
 	// ── tailsql ───────────────────────────────────────────────────────────────
@@ -199,8 +206,10 @@ var Registry = []FieldRule{
 		Note: "Watched with fsnotify. The panel writes in place so the inode stays watched."},
 	{Key: "dns.extra_records", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapNever, Tier: TierConfigFile, Section: "dns",
 		Note: "Read-only because the panel owns extra_records_path; two writers would fight."},
+	{Key: "dns.certificates.enabled", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "dns"},
 	{Key: "dns.certificates.zone", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "dns"},
 	{Key: "dns.challenge.provider", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "dns"},
+	{Key: "dns.challenge.propagation_timeout", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "dns"},
 	{Key: "dns.challenge.resolvers", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "dns"},
 
 	// ── policy ────────────────────────────────────────────────────────────────
@@ -213,14 +222,12 @@ var Registry = []FieldRule{
 	{Key: "oidc.issuer", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.client_id", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.client_secret", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "oidc", Secret: true},
-	{Key: "oidc.client_secret_path", Kind: KindString, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.scope", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
-	{Key: "oidc.only_start_if_oidc_is_available", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
-	{Key: "oidc.email_verified_required", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
+	{Key: "oidc.require_provider_at_startup", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
+	{Key: "oidc.require_verified_email", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.allowed_domains", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
-	{Key: "oidc.allowed_users", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
+	{Key: "oidc.allowed_emails", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.allowed_groups", Kind: KindStrings, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
-	{Key: "oidc.expiry", Kind: KindDuration, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.use_expiry_from_token", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.extra_params", Kind: KindStringMap, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
 	{Key: "oidc.pkce.enabled", Kind: KindBool, Owner: Managed, Tier: TierConfigFile, Section: "oidc"},
@@ -237,8 +244,10 @@ var Registry = []FieldRule{
 	// ── runtime paths ─────────────────────────────────────────────────────────
 	{Key: "unix_socket", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "socket"},
 	{Key: "unix_socket_permission", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "socket"},
+	{Key: "cli.address", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "cli"},
+	{Key: "cli.api_key", Kind: KindString, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "cli", Secret: true},
 	{Key: "cli.timeout", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "cli"},
-	{Key: "cli.integration_testing", Kind: KindBool, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "cli"},
+	{Key: "cli.insecure", Kind: KindBool, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "cli"},
 	{Key: "tuning.batch_change_delay", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
 	{Key: "tuning.batcher_workers", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
 	{Key: "tuning.node_mapsession_buffered_chan_size", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
@@ -246,13 +255,6 @@ var Registry = []FieldRule{
 	{Key: "tuning.node_store_batch_timeout", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
 	{Key: "tuning.register_cache_expiration", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
 	{Key: "tuning.register_cache_max_entries", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.batcher.buffer_size", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.batcher.flush_interval", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.node_maps.use_ratelimiter", Kind: KindBool, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.node_maps.ratelimit", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.node_maps.batchsize", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.node_maps.cache_ttl", Kind: KindDuration, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
-	{Key: "tuning.node_maps.cache_size", Kind: KindInt, Owner: ReadOnly, Bootstrap: BootstrapIfMissing, Tier: TierConfigFile, Section: "tuning"},
 }
 
 // registryIndex maps a dotted key to its rule.

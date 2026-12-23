@@ -1,4 +1,4 @@
-# Seed config for headscale 0.30 (main profile).
+# Seed config for headscale 0.30.0-beta.1.
 # Once the panel manages headscale config (DB-first derivation), this file becomes
 # a bootstrap seed only; the panel owns every field listed in its registry.
 server_url: http://headscale:8080
@@ -16,8 +16,7 @@ derp:
   urls:
     - https://controlplane.tailscale.com/derpmap/default
   paths: []
-  auto_update_enabled: true
-  update_frequency: 3h
+  refresh_interval: 3h
 database:
   type: sqlite
   sqlite:

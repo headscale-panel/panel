@@ -16,9 +16,16 @@
  */
 
 import type {
+  CreatedHeadscaleOAuthClient,
+  CreateHeadscaleAPIKeyReq,
+  CreateHeadscaleAPIKeyRes,
+  CreateHeadscaleOAuthClientReq,
+  ExpireHeadscaleAPIKeyReq,
   GetConnectionRes,
   GetIdPStateRes,
   GetPanelSSORes,
+  ListHeadscaleAPIKeysRes,
+  ListHeadscaleOAuthClientsRes,
   ReconcileRes,
   SaveConnectionReq,
   SavePanelSSOReq,
@@ -100,3 +107,47 @@ export const idpApi = {
 
 /** Kept as an alias so the settings page has one obvious import. */
 export const panelSettingsApi = connectionApi;
+
+export const hsApiKeysApi = {
+  list: () =>
+    request<RespType<ListHeadscaleAPIKeysRes>>({ url: '/system/hs/apikeys', method: 'GET' }),
+
+  create: (req?: CreateHeadscaleAPIKeyReq) =>
+    request<RespType<CreateHeadscaleAPIKeyRes>>({
+      url: '/system/hs/apikeys',
+      method: 'POST',
+      data: req ?? {},
+    }),
+
+  expire: (req: ExpireHeadscaleAPIKeyReq) =>
+    request<RespType<{ message: string }>>({
+      url: '/system/hs/apikeys/expire',
+      method: 'POST',
+      data: req,
+    }),
+
+  delete: (prefix: string, id?: string) =>
+    request<RespType<{ message: string }>>({
+      url: `/system/hs/apikeys/${encodeURIComponent(prefix)}`,
+      method: 'DELETE',
+      params: id ? { id } : undefined,
+    }),
+};
+
+export const hsOAuthClientsApi = {
+  list: () =>
+    request<RespType<ListHeadscaleOAuthClientsRes>>({ url: '/system/hs/oauth-clients', method: 'GET' }),
+
+  create: (req: CreateHeadscaleOAuthClientReq) =>
+    request<RespType<CreatedHeadscaleOAuthClient>>({
+      url: '/system/hs/oauth-clients',
+      method: 'POST',
+      data: req,
+    }),
+
+  delete: (id: string) =>
+    request<RespType<{ message: string }>>({
+      url: `/system/hs/oauth-clients/${encodeURIComponent(id)}`,
+      method: 'DELETE',
+    }),
+};

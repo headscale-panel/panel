@@ -16,7 +16,7 @@
  */
 
 import { CopyOutlined } from '@ant-design/icons';
-import { Button, Card, Input, message, Modal, Space, Tabs, Tag, Typography } from 'antd';
+import { Button, Card, Input, message, Modal, Select, Space, Switch, Tabs, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { deviceApi } from '@/api';
 import { useTranslation } from '@/i18n/index';
@@ -48,6 +48,8 @@ export default function AddDeviceModal({
   const [activeTab, setActiveTab] = useState(canCreatePreAuthKey ? 'preauth' : 'machine');
   const [reusable, setReusable] = useState(false);
   const [ephemeral, setEphemeral] = useState(false);
+  const [aclTags, setAclTags] = useState<string[]>([]);
+  const [tagOnly, setTagOnly] = useState(false);
   const [generatedKey, setGeneratedKey] = useState('');
   const [machineKey, setMachineKey] = useState('');
   const [registering, setRegistering] = useState(false);
@@ -59,6 +61,8 @@ export default function AddDeviceModal({
     setActiveTab(canCreatePreAuthKey ? 'preauth' : 'machine');
     setReusable(false);
     setEphemeral(false);
+    setAclTags([]);
+    setTagOnly(false);
     setGeneratedKey('');
     setMachineKey('');
   };
@@ -66,10 +70,11 @@ export default function AddDeviceModal({
   const handleGenerateKey = async () => {
     try {
       const res = await deviceApi.createPreAuthKey({
-        hs_user_id: ownerId,
+        hs_user_id: tagOnly && aclTags.length > 0 ? 0 : ownerId,
         reusable,
         ephemeral,
         expiration: '24h',
+        acl_tags: aclTags.length > 0 ? aclTags : undefined,
       });
       const key = res?.key || '';
       if (!key) {
@@ -140,6 +145,23 @@ export default function AddDeviceModal({
                   <Tag.CheckableTag checked={ephemeral} onChange={setEphemeral}>
                     {t.devices.ephemeralKey}
                   </Tag.CheckableTag>
+                </div>
+
+                <div>
+                  <Text className="text-12px block mb-1">ACL Tags (v0.30, optional, e.g. tag:dev)</Text>
+                  <Select
+                    mode="tags"
+                    className="w-full"
+                    value={aclTags}
+                    onChange={setAclTags}
+                    placeholder="tag:dev"
+                  />
+                  {aclTags.length > 0 && (
+                    <div className="flex items-center gap-2 mt-2">
+                      <Switch size="small" checked={tagOnly} onChange={setTagOnly} />
+                      <Text type="secondary" className="text-12px">Tag-only key (no user owner)</Text>
+                    </div>
+                  )}
                 </div>
 
                 <Button type="primary" onClick={handleGenerateKey}>

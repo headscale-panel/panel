@@ -390,6 +390,134 @@ func (s *deviceService) DeletePreAuthKey(ctx context.Context, actorUserID uint, 
 	return nil
 }
 
+// ApproveAuth approves a pending interactive auth or SSH check session.
+func (s *deviceService) ApproveAuth(ctx context.Context, actorUserID uint, authID string) error {
+	if err := RequirePermission(actorUserID, constants.PermNetworkDeviceUpdate); err != nil {
+		return err
+	}
+	if authID == "" {
+		return unifyerror.WrongParam("auth_id")
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	if approveErr := client.ApproveAuth(queryCtx, authID); approveErr != nil {
+		return unifyerror.HeadscaleAPIError(approveErr)
+	}
+	return nil
+}
+
+// RejectAuth rejects a pending interactive auth or SSH check session.
+func (s *deviceService) RejectAuth(ctx context.Context, actorUserID uint, authID string) error {
+	if err := RequirePermission(actorUserID, constants.PermNetworkDeviceUpdate); err != nil {
+		return err
+	}
+	if authID == "" {
+		return unifyerror.WrongParam("auth_id")
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	if rejectErr := client.RejectAuth(queryCtx, authID); rejectErr != nil {
+		return unifyerror.HeadscaleAPIError(rejectErr)
+	}
+	return nil
+}
+
+// RegisterAuth registers a node waiting in an interactive auth flow for hsUserID.
+func (s *deviceService) RegisterAuth(ctx context.Context, actorUserID uint, hsUserID uint64, authID string) (*DeviceView, error) {
+	if err := RequirePermission(actorUserID, constants.PermNetworkDeviceCreate); err != nil {
+		return nil, err
+	}
+	if authID == "" {
+		return nil, unifyerror.WrongParam("auth_id")
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return nil, err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	snap, snapErr := identitySnapshot(queryCtx)
+	if snapErr != nil {
+		return nil, unifyerror.HeadscaleAPIError(snapErr)
+	}
+	owner := snap.Identity(hsUserID)
+	if owner == nil {
+		return nil, unifyerror.New(http.StatusNotFound, unifyerror.CodeNotFound, "network identity not found")
+	}
+	node, regErr := client.RegisterAuth(queryCtx, authID, owner.Name)
+	if regErr != nil {
+		return nil, unifyerror.HeadscaleAPIError(regErr)
+	}
+	view := toDeviceView(node)
+	return &view, nil
+}
+
+// BackfillNodeIPs triggers IP backfill for nodes missing v4/v6 addresses.
+func (s *deviceService) BackfillNodeIPs(ctx context.Context, actorUserID uint, confirmed bool) ([]string, error) {
+	if err := RequirePermission(actorUserID, constants.PermNetworkDeviceUpdate); err != nil {
+		return nil, err
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return nil, err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	changes, bfErr := client.BackfillNodeIPs(queryCtx, confirmed)
+	if bfErr != nil {
+		return nil, unifyerror.HeadscaleAPIError(bfErr)
+	}
+	return changes, nil
+}
+
+// SetNodeApproval approves or unapproves a node via /api/headscale/v0.
+func (s *deviceService) SetNodeApproval(ctx context.Context, actorUserID uint, nodeID uint64, approved bool) error {
+	if err := RequirePermission(actorUserID, constants.PermNetworkDeviceUpdate); err != nil {
+		return err
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	if appErr := client.SetNodeApproval(queryCtx, nodeID, approved); appErr != nil {
+		return unifyerror.HeadscaleAPIError(appErr)
+	}
+	return nil
+}
+
+// UpdateNodeClient requests a node to update its Tailscale client via /api/headscale/v0.
+func (s *deviceService) UpdateNodeClient(ctx context.Context, actorUserID uint, nodeID uint64) error {
+	if err := RequirePermission(actorUserID, constants.PermNetworkDeviceUpdate); err != nil {
+		return err
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	if updErr := client.UpdateNodeClient(queryCtx, nodeID); updErr != nil {
+		return unifyerror.HeadscaleAPIError(updErr)
+	}
+	return nil
+}
+
 // toDeviceView flattens a node for the API.
 func toDeviceView(node *hsapi.Node) DeviceView {
 	ownerID := parseHSUserID(node.User.Id)

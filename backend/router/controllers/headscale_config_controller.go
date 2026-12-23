@@ -326,34 +326,3 @@ func (c *HeadscaleConfigController) UpdateMode(ctx *gin.Context) {
 
 	unifyerror.Success(ctx, gin.H{"mode": mode})
 }
-
-// Running godoc
-// @Summary Get the live redacted YAML configuration from Headscale API
-// @Tags headscale-config
-// @Produce json
-// @Param docs query bool false "Include inline key documentation comments (default true)"
-// @Success 200 {object} unifyerror.Response{data=object}
-// @Security BearerAuth
-// @Router /system/config/headscale/running [get]
-func (c *HeadscaleConfigController) Running(ctx *gin.Context) {
-	userID := ctx.GetUint("userID")
-	if err := services.RequirePermission(userID, constants.PermSystemConfigRead); err != nil {
-		unifyerror.Fail(ctx, err)
-		return
-	}
-
-	includeDocs := true
-	if raw := ctx.Query("docs"); raw != "" {
-		if parsed, err := strconv.ParseBool(raw); err == nil {
-			includeDocs = parsed
-		}
-	}
-
-	yamlDoc, err := services.HeadscaleConfigService.GetRunningConfig(ctx.Request.Context(), includeDocs)
-	if err != nil {
-		unifyerror.Fail(ctx, err)
-		return
-	}
-
-	unifyerror.Success(ctx, gin.H{"yaml": yamlDoc, "docs": includeDocs})
-}

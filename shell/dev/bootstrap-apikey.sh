@@ -28,7 +28,7 @@ if [[ -f "${API_KEY_STATE_FILE}" ]]; then
     log_warn "stored API key no longer works, minting a new one"
 fi
 
-raw_output="$(hs_cli apikeys create)"
+raw_output="$(hs_cli api keys create)"
 api_key="$(printf '%s' "${raw_output}" | extract_api_key)"
 [[ -n "${api_key}" ]] || die "failed to create a headscale API key"
 

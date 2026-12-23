@@ -83,3 +83,51 @@ func (c *Client) ListAPIKeys(ctx context.Context) ([]ApiKey, error) {
 	}
 	return out.ApiKeys, nil
 }
+
+// CreateAPIKey mints a new Headscale API key.
+func (c *Client) CreateAPIKey(ctx context.Context, expiration *time.Time) (string, error) {
+	body := CreateApiKeyRequestBody{Expiration: expiration}
+	raw, err := c.do(ctx, "creating API key", http.MethodPost, "/api/v1/apikey", nil, body)
+	if err != nil {
+		return "", err
+	}
+	c.Invalidate()
+
+	var out CreateApiKeyOutputBody
+	if err := unmarshal(raw, "creating API key", &out); err != nil {
+		return "", err
+	}
+	return out.ApiKey, nil
+}
+
+// ExpireAPIKey expires a Headscale API key by id or prefix.
+func (c *Client) ExpireAPIKey(ctx context.Context, id uint64, prefix string) error {
+	body := ExpireApiKeyRequestBody{}
+	if id != 0 {
+		sid := strconv.FormatUint(id, 10)
+		body.Id = &sid
+	}
+	if prefix != "" {
+		body.Prefix = &prefix
+	}
+	if _, err := c.do(ctx, "expiring API key", http.MethodPost, "/api/v1/apikey/expire", nil, body); err != nil {
+		return err
+	}
+	c.Invalidate()
+	return nil
+}
+
+// DeleteAPIKey deletes a Headscale API key by prefix and optional id.
+func (c *Client) DeleteAPIKey(ctx context.Context, prefix string, id uint64) error {
+	var q url.Values
+	if id != 0 {
+		q = url.Values{}
+		q.Set("id", strconv.FormatUint(id, 10))
+	}
+	path := "/api/v1/apikey/" + url.PathEscape(prefix)
+	if _, err := c.do(ctx, "deleting API key", http.MethodDelete, path, q, nil); err != nil {
+		return err
+	}
+	c.Invalidate()
+	return nil
+}

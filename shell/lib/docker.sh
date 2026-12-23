@@ -35,7 +35,7 @@ container_ping_ok() {
 wait_for_headscale() {
     local deadline=$((SECONDS + HEALTH_TIMEOUT_SECONDS))
     while ((SECONDS < deadline)); do
-        if docker exec "${HEADSCALE_CONTAINER}" headscale health >/dev/null 2>&1; then
+        if docker exec "${HEADSCALE_CONTAINER}" headscale debug health >/dev/null 2>&1; then
             log_ok "headscale is healthy"
             return 0
         fi

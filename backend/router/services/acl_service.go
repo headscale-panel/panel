@@ -198,7 +198,7 @@ func (s *aclService) PolicyUpdatedAt(ctx context.Context) string {
 	if apiErr != nil || resp == nil {
 		return ""
 	}
-	if resp.UpdatedAt.IsZero() {
+	if resp.UpdatedAt == nil || resp.UpdatedAt.IsZero() {
 		return ""
 	}
 	return resp.UpdatedAt.UTC().Format(time.RFC3339Nano)
@@ -224,7 +224,7 @@ func ensurePolicyUnchanged(ctx context.Context, client *hsapi.Client, expectedUp
 		}
 		return unifyerror.HeadscaleAPIError(err)
 	}
-	if resp == nil || resp.UpdatedAt.IsZero() {
+	if resp == nil || resp.UpdatedAt == nil || resp.UpdatedAt.IsZero() {
 		return nil
 	}
 
@@ -911,4 +911,41 @@ func (s *aclService) ApplyWithContext(ctx context.Context, actorUserID uint, id 
 	}
 
 	return s.SetPolicyRawWithContext(ctx, actorUserID, policy.Content)
+}
+
+// ReloadPolicy reloads the ACL policy from disk (policy.mode: file).
+func (s *aclService) ReloadPolicy(ctx context.Context, actorUserID uint) error {
+	if err := RequirePermission(actorUserID, constants.PermACLPolicyUpdate); err != nil {
+		return err
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	if relErr := client.ReloadPolicy(queryCtx); relErr != nil {
+		return unifyerror.HeadscaleAPIError(relErr)
+	}
+	return nil
+}
+
+// ListTags returns all ACL tags and their associated nodes via /api/headscale/v0.
+func (s *aclService) ListTags(ctx context.Context, actorUserID uint) ([]hsapi.TagInfo, error) {
+	if err := RequirePermission(actorUserID, constants.PermACLPolicyRead); err != nil {
+		return nil, err
+	}
+	client, err := headscaleRESTClient()
+	if err != nil {
+		return nil, err
+	}
+	queryCtx, cancel := withServiceTimeout(ctx)
+	defer cancel()
+
+	tags, listErr := client.ListTags(queryCtx)
+	if listErr != nil {
+		return nil, unifyerror.HeadscaleAPIError(listErr)
+	}
+	return tags, nil
 }

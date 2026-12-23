@@ -18,7 +18,9 @@
 import type { NetworkIdentity } from '@/api/entities';
 import type { NormalizedDevice } from '@/lib/normalizers';
 import {
+  CheckCircleOutlined,
   ClockCircleOutlined,
+  CloudUploadOutlined,
   CopyOutlined,
   DeleteOutlined,
   DesktopOutlined,
@@ -27,6 +29,7 @@ import {
   LoadingOutlined,
   PlusOutlined,
   ReloadOutlined,
+  StopOutlined,
   TagOutlined,
   WifiOutlined,
 } from '@ant-design/icons';
@@ -137,6 +140,11 @@ export default function Devices() {
   const [selectedDevice, setSelectedDevice] = useState<NormalizedDevice | null>(null);
   const [tagDialogOpen, setTagDialogOpen] = useState(false);
   const [tagDevice, setTagDevice] = useState<NormalizedDevice | null>(null);
+  const [authModalOpen, setAuthModalOpen] = useState(false);
+  const [authIdInput, setAuthIdInput] = useState('');
+  const [authUserInput, setAuthUserInput] = useState<number | undefined>(undefined);
+  const [authSubmitting, setAuthSubmitting] = useState(false);
+  const [backfillLoading, setBackfillLoading] = useState(false);
 
   const { data: listData, loading, refresh } = useRequest(
     async () => {
@@ -262,6 +270,64 @@ export default function Devices() {
     });
   };
 
+  const handleBackfillIPs = () => {
+    Modal.confirm({
+      title: 'Backfill Node IPs',
+      content: 'Assign missing IPv4/IPv6 addresses to existing nodes based on current Headscale prefixes?',
+      okText: 'Confirm Backfill',
+      onOk: async () => {
+        setBackfillLoading(true);
+        try {
+          const res = await deviceApi.backfillIPs({ confirmed: true });
+          const changes = res?.changes ?? [];
+          message.success(
+            changes.length > 0
+              ? `Backfilled ${changes.length} change(s)`
+              : 'All nodes already have valid IPs',
+          );
+          refresh();
+        } catch (error: any) {
+          message.error(error?.message || 'Failed to backfill node IPs');
+        } finally {
+          setBackfillLoading(false);
+        }
+      },
+    });
+  };
+
+  const handleAuthAction = async (action: 'approve' | 'reject' | 'register') => {
+    const authId = authIdInput.trim();
+    if (!authId) {
+      message.error('Please enter an Auth ID');
+      return;
+    }
+    setAuthSubmitting(true);
+    try {
+      if (action === 'approve') {
+        await deviceApi.approveAuth({ auth_id: authId });
+        message.success('Auth session approved');
+      } else if (action === 'reject') {
+        await deviceApi.rejectAuth({ auth_id: authId });
+        message.success('Auth session rejected');
+      } else {
+        const targetUser = authUserInput ?? ownerId;
+        if (!targetUser) {
+          message.error('Please select or enter a user ID');
+          return;
+        }
+        await deviceApi.registerAuth({ auth_id: authId, hs_user_id: targetUser });
+        message.success('Node registered via auth session');
+      }
+      setAuthModalOpen(false);
+      setAuthIdInput('');
+      refresh();
+    } catch (error: any) {
+      message.error(error?.message || 'Auth action failed');
+    } finally {
+      setAuthSubmitting(false);
+    }
+  };
+
   const handleCopy = async (value: string, successMessage: string) => {
     await navigator.clipboard.writeText(value);
     message.success(successMessage);
@@ -293,6 +359,16 @@ export default function Devices() {
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh} loading={loading}>
               {t.common.actions.refresh}
             </Button>
+            {canRegisterNode && (
+              <Button onClick={() => setAuthModalOpen(true)}>
+                Auth Session
+              </Button>
+            )}
+            {canRegisterNode && (
+              <Button onClick={handleBackfillIPs} loading={backfillLoading}>
+                Backfill IPs
+              </Button>
+            )}
             {(canCreatePreAuthKey || canRegisterNode) && (
               <Button data-tour-id="devices-add" type="primary" icon={<PlusOutlined />} onClick={openAddDeviceDialog}>
                 {t.devices.addDevice}
@@ -442,6 +518,44 @@ export default function Devices() {
                           </div>
                         </div>
                         <Space size={6} style={{ marginLeft: 'auto' }}>
+                          <Tooltip title="Approve Device">
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<CheckCircleOutlined />}
+                              onClick={async () => {
+                                await deviceApi.setApproval(device.id, true);
+                                message.success('Device approved');
+                                refresh();
+                              }}
+                              disabled={!canRenameDevice}
+                            />
+                          </Tooltip>
+                          <Tooltip title="Unapprove Device">
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<StopOutlined />}
+                              onClick={async () => {
+                                await deviceApi.setApproval(device.id, false);
+                                message.success('Device unapproved');
+                                refresh();
+                              }}
+                              disabled={!canRenameDevice}
+                            />
+                          </Tooltip>
+                          <Tooltip title="Request Client Update">
+                            <Button
+                              type="text"
+                              size="small"
+                              icon={<CloudUploadOutlined />}
+                              onClick={async () => {
+                                await deviceApi.updateClient(device.id);
+                                message.success('Client update requested');
+                              }}
+                              disabled={!canRenameDevice}
+                            />
+                          </Tooltip>
                           <Tooltip title={t.devices.editTags}>
                             <Button
                               type="text"
@@ -503,6 +617,40 @@ export default function Devices() {
           onCancel={() => { setTagDialogOpen(false); setTagDevice(null); }}
           onSuccess={() => { setTagDialogOpen(false); setTagDevice(null); refresh(); }}
         />
+
+        <Modal
+          title="Headscale Auth Session (Approve / Reject / Register)"
+          open={authModalOpen}
+          onCancel={() => setAuthModalOpen(false)}
+          footer={[
+            <Button key="cancel" onClick={() => setAuthModalOpen(false)}>
+              {t.common.actions.cancel}
+            </Button>,
+            <Button key="reject" danger loading={authSubmitting} onClick={() => handleAuthAction('reject')}>
+              Reject
+            </Button>,
+            <Button key="approve" loading={authSubmitting} onClick={() => handleAuthAction('approve')}>
+              Approve
+            </Button>,
+            <Button key="register" type="primary" loading={authSubmitting} onClick={() => handleAuthAction('register')}>
+              Register
+            </Button>,
+          ]}
+        >
+          <div className="flex flex-col gap-3">
+            <Input
+              placeholder="Auth ID (from interactive login or SSH check)"
+              value={authIdInput}
+              onChange={(e) => setAuthIdInput(e.target.value)}
+            />
+            <Input
+              type="number"
+              placeholder={`Headscale User ID for Register (default: ${ownerId || 1})`}
+              value={authUserInput ?? ''}
+              onChange={(e) => setAuthUserInput(e.target.value ? Number(e.target.value) : undefined)}
+            />
+          </div>
+        </Modal>
       </div>
     </DashboardLayout>
   );

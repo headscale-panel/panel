@@ -142,7 +142,7 @@ networks:
       - '8080'
     command: serve
     healthcheck:
-      test: ["CMD", "headscale", "health"]
+      test: ["CMD", "headscale", "debug", "health"]
       interval: 5s
       timeout: 3s
       retries: 5
@@ -186,7 +186,7 @@ mkdir -p headscale/config headscale/data panel/data
 docker compose up -d
 
 # 生成 Headscale API Key（首次启动后执行）
-docker exec headscale headscale apikeys create
+docker exec headscale headscale api keys create
 ```
 
 首次访问面板（`http://localhost:8090` 或反向代理地址），进入初始化向导，在「连接配置」步骤填写：
@@ -363,10 +363,10 @@ server {
 
 | 项         | 值                                                                                                                        |
 | ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 适配基线   | `juanfont/headscale@0c304b0632db524356e940fc74dc6230e790d11d`                                                             |
-| 基线版本   | `0.30.0-dev`                                                                                                              |
+| 适配基线   | `juanfont/headscale@69349bdcd3f301592a8c364491109876859ac257`                                                             |
+| 基线版本   | `0.30.0-beta.1`                                                                                                           |
 | 版本门禁   | 能力探测——`/api/v1/health` 有响应即视为 ≥ 0.30。`/version` 的版本字符串在开发构建中可能为空或 `dev`，因此不作为门禁依据。 |
-| 使用的 API | `/api/v1/{apikey,auth,config,health,node,policy,preauthkey,user}`                                                         |
+| 使用的 API | `/api/v1/{apikey,auth,health,node,policy,preauthkey,user}`                                                                |
 | 未使用     | `/api/v2/oauth`、`/api/v2/keys` 写操作、`PATCH /api/v2/tailnet/-/settings`（上游返回 501）                                |
 
 升级 Headscale 均通过 `mise` 执行：
@@ -431,7 +431,7 @@ net-b        172.32.0.0/24   client-b (172.32.0.20), target-b (172.32.0.10)
 5. `client-b` 经 `client-a` 访问到 `172.31.0.10`
 6. `/api/v1/node` 报告 2/2 节点在线
 
-> 跨网桥流量通过 DERP 中转，因此两个客户端需要能访问 `controlplane.tailscale.com`。若需完全离线，请把 `shell/docker/dev/headscale/config.main.yaml.tpl` 中的 `derp.urls` 替换为自建 DERP 地图。
+> 跨网桥流量通过 DERP 中转，因此两个客户端需要能访问 `controlplane.tailscale.com`。若需完全离线，请把 `shell/docker/dev/headscale/config.0.30.0-beta.1.yaml.tpl` 中的 `derp.urls` 替换为自建 DERP 地图。
 
 ### Profile
 

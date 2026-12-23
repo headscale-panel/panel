@@ -22,7 +22,7 @@ x-tailscale-base: &tailscale-base
 services:
 
   headscale:
-    image: ${HEADSCALE_IMAGE:-ghcr.io/juanfont/headscale:main}
+    image: ${HEADSCALE_IMAGE:-ghcr.io/juanfont/headscale:0.30.0-beta.1}
     container_name: panel-dev-headscale
     hostname: headscale
     restart: unless-stopped
@@ -39,7 +39,7 @@ services:
       net.ipv4.ip_forward: "0"
       net.ipv6.conf.all.forwarding: "0"
     healthcheck:
-      test: ["CMD", "headscale", "health"]
+      test: ["CMD", "headscale", "debug", "health"]
       interval: 5s
       timeout: 5s
       retries: 24

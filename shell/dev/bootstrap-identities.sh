@@ -31,8 +31,7 @@ ensure_user() {
 
 create_preauth_key() {
     local user_id="$1"
-    hs_cli preauthkeys create --user "${user_id}" --reusable --expiration "${PREAUTH_EXPIRATION}" 2>/dev/null ||
-        hs_cli preauthkeys create -u "${user_id}" --reusable --expiration "${PREAUTH_EXPIRATION}" 2>/dev/null
+    hs_cli auth keys create "${user_id}" --reusable --expiry "${PREAUTH_EXPIRATION}" 2>/dev/null
 }
 
 load_dev_env

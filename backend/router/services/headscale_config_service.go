@@ -287,23 +287,6 @@ func (s *headscaleConfigService) Restart(ctx context.Context) (*hslifecycle.Outc
 	return hslifecycle.RequestRestart(ctx, "config_saved")
 }
 
-// GetRunningConfig fetches the live redacted YAML configuration reported by
-// Headscale's GET /api/v1/config endpoint.
-func (s *headscaleConfigService) GetRunningConfig(ctx context.Context, includeDocs bool) (string, error) {
-	client, err := headscaleRESTClient()
-	if err != nil {
-		return "", err
-	}
-	queryCtx, cancel := withServiceTimeout(ctx)
-	defer cancel()
-
-	yamlDoc, apiErr := client.GetRunningConfig(queryCtx, includeDocs)
-	if apiErr != nil {
-		return "", unifyerror.HeadscaleAPIError(apiErr)
-	}
-	return yamlDoc, nil
-}
-
 // ServerURL returns the configured public URL, or an empty string when unset.
 //
 // Other domains derive the panel IdP redirect from this. A missing value is a

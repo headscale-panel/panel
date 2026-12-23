@@ -284,10 +284,11 @@ func (d *DeviceController) ListPreAuthKeys(c *gin.Context) {
 
 // CreatePreAuthKeyRequest is the key creation payload.
 type CreatePreAuthKeyRequest struct {
-	HSUserID   uint64 `json:"hs_user_id" binding:"required"`
-	Reusable   bool   `json:"reusable"`
-	Ephemeral  bool   `json:"ephemeral"`
-	Expiration string `json:"expiration"`
+	HSUserID   uint64   `json:"hs_user_id"`
+	Reusable   bool     `json:"reusable"`
+	Ephemeral  bool     `json:"ephemeral"`
+	Expiration string   `json:"expiration"`
+	AclTags    []string `json:"acl_tags"`
 }
 
 // CreatePreAuthKey godoc
@@ -306,7 +307,7 @@ func (d *DeviceController) CreatePreAuthKey(c *gin.Context) {
 	}
 
 	key, err := services.ConnectionService.CreatePreAuthKeyForIdentity(c.Request.Context(), c.GetUint("userID"),
-		req.HSUserID, req.Reusable, req.Ephemeral, req.Expiration)
+		req.HSUserID, req.Reusable, req.Ephemeral, req.Expiration, req.AclTags)
 	if err != nil {
 		unifyerror.Fail(c, err)
 		return
@@ -356,6 +357,116 @@ func (d *DeviceController) DeletePreAuthKey(c *gin.Context) {
 		return
 	}
 	unifyerror.Success(c, gin.H{"message": "key deleted"})
+}
+
+type authSessionRequest struct {
+	AuthID string `json:"auth_id" binding:"required"`
+}
+
+type registerAuthRequest struct {
+	AuthID   string `json:"auth_id" binding:"required"`
+	HSUserID uint64 `json:"hs_user_id" binding:"required"`
+}
+
+type backfillIPsRequest struct {
+	Confirmed bool `json:"confirmed"`
+}
+
+// ApproveAuth approves a pending interactive auth or SSH check session.
+func (d *DeviceController) ApproveAuth(c *gin.Context) {
+	var req authSessionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		unifyerror.Fail(c, unifyerror.ErrBind)
+		return
+	}
+	if err := services.DeviceService.ApproveAuth(c.Request.Context(), c.GetUint("userID"), req.AuthID); err != nil {
+		unifyerror.Fail(c, err)
+		return
+	}
+	unifyerror.Success(c, gin.H{"message": "auth approved"})
+}
+
+// RejectAuth rejects a pending interactive auth or SSH check session.
+func (d *DeviceController) RejectAuth(c *gin.Context) {
+	var req authSessionRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		unifyerror.Fail(c, unifyerror.ErrBind)
+		return
+	}
+	if err := services.DeviceService.RejectAuth(c.Request.Context(), c.GetUint("userID"), req.AuthID); err != nil {
+		unifyerror.Fail(c, err)
+		return
+	}
+	unifyerror.Success(c, gin.H{"message": "auth rejected"})
+}
+
+// RegisterAuth registers a node waiting in an interactive auth flow.
+func (d *DeviceController) RegisterAuth(c *gin.Context) {
+	var req registerAuthRequest
+	if err := c.ShouldBindJSON(&req); err != nil {
+		unifyerror.Fail(c, unifyerror.ErrBind)
+		return
+	}
+	device, err := services.DeviceService.RegisterAuth(c.Request.Context(), c.GetUint("userID"), req.HSUserID, req.AuthID)
+	if err != nil {
+		unifyerror.Fail(c, err)
+		return
+	}
+	unifyerror.Success(c, device)
+}
+
+// BackfillIPs runs or previews node IP backfill.
+func (d *DeviceController) BackfillIPs(c *gin.Context) {
+	var req backfillIPsRequest
+	if c.Request.ContentLength > 0 {
+		if err := c.ShouldBindJSON(&req); err != nil {
+			unifyerror.Fail(c, unifyerror.ErrBind)
+			return
+		}
+	}
+	changes, err := services.DeviceService.BackfillNodeIPs(c.Request.Context(), c.GetUint("userID"), req.Confirmed)
+	if err != nil {
+		unifyerror.Fail(c, err)
+		return
+	}
+	unifyerror.Success(c, gin.H{"changes": changes, "confirmed": req.Confirmed})
+}
+
+type nodeApprovalRequest struct {
+	Approved bool `json:"approved"`
+}
+
+// SetApproval approves or unapproves a node.
+func (d *DeviceController) SetApproval(c *gin.Context) {
+	id, err := parseUintParam(c, "nodeID")
+	if err != nil {
+		unifyerror.Fail(c, err)
+		return
+	}
+	var req nodeApprovalRequest
+	if bindErr := c.ShouldBindJSON(&req); bindErr != nil {
+		unifyerror.Fail(c, unifyerror.ErrBind)
+		return
+	}
+	if appErr := services.DeviceService.SetNodeApproval(c.Request.Context(), c.GetUint("userID"), id, req.Approved); appErr != nil {
+		unifyerror.Fail(c, appErr)
+		return
+	}
+	unifyerror.Success(c, gin.H{"approved": req.Approved})
+}
+
+// UpdateClient asks a node to update its Tailscale client.
+func (d *DeviceController) UpdateClient(c *gin.Context) {
+	id, err := parseUintParam(c, "nodeID")
+	if err != nil {
+		unifyerror.Fail(c, err)
+		return
+	}
+	if updErr := services.DeviceService.UpdateNodeClient(c.Request.Context(), c.GetUint("userID"), id); updErr != nil {
+		unifyerror.Fail(c, updErr)
+		return
+	}
+	unifyerror.Success(c, gin.H{"message": "update-client requested"})
 }
 
 var _ = http.StatusOK

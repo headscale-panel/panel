@@ -5,19 +5,22 @@ components:
       properties:
         createdAt:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         expiration:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         id:
           format: uint64
           type: string
         lastSeen:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         prefix:
           type: string
       required:
@@ -31,7 +34,7 @@ components:
       additionalProperties: false
       type: object
     AuthApproveRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         authId:
           type: string
@@ -45,7 +48,7 @@ components:
         - node
       type: object
     AuthRegisterRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         authId:
           type: string
@@ -56,7 +59,7 @@ components:
       additionalProperties: false
       type: object
     AuthRejectRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         authId:
           type: string
@@ -83,20 +86,21 @@ components:
         - apiKey
       type: object
     CreateApiKeyRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         expiration:
           format: date-time
           type: string
       type: object
     CreatePreAuthKeyRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         aclTags:
           items:
             type: string
-          nullable: true
-          type: array
+          type:
+            - array
+            - "null"
         ephemeral:
           type: boolean
         expiration:
@@ -109,7 +113,7 @@ components:
           type: string
       type: object
     CreateUserRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         displayName:
           type: string
@@ -121,7 +125,7 @@ components:
           type: string
       type: object
     DebugCreateNodeRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         key:
           type: string
@@ -130,8 +134,9 @@ components:
         routes:
           items:
             type: string
-          nullable: true
-          type: array
+          type:
+            - array
+            - "null"
         user:
           type: string
       type: object
@@ -147,57 +152,11 @@ components:
     DeleteUserOutputBody:
       additionalProperties: false
       type: object
-    ErrorDetail:
-      additionalProperties: false
-      properties:
-        location:
-          description: Where the error occurred, e.g. 'body.items[3].tags' or 'path.thing-id'
-          type: string
-        message:
-          description: Error message text
-          type: string
-        value:
-          description: The value at the given location
-      type: object
-    ErrorModel:
-      additionalProperties: false
-      properties:
-        detail:
-          description: A human-readable explanation specific to this occurrence of the problem.
-          example: Property foo is required but is missing.
-          type: string
-        errors:
-          description: Optional list of individual error details
-          items:
-            $ref: "#/components/schemas/ErrorDetail"
-          nullable: true
-          type: array
-        instance:
-          description: A URI reference that identifies the specific occurrence of the problem.
-          example: https://example.com/error-log/abc123
-          format: uri
-          type: string
-        status:
-          description: HTTP status code
-          example: 400
-          format: int64
-          type: integer
-        title:
-          description: A short, human-readable summary of the problem type. This value should not change between occurrences of the error.
-          example: Bad Request
-          type: string
-        type:
-          default: about:blank
-          description: A URI reference to human-readable documentation for the error.
-          example: https://example.com/errors/example
-          format: uri
-          type: string
-      type: object
     ExpireApiKeyOutputBody:
       additionalProperties: false
       type: object
     ExpireApiKeyRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         id:
           format: uint64
@@ -206,7 +165,7 @@ components:
           type: string
       type: object
     ExpireNodeRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         disableExpiry:
           type: boolean
@@ -218,7 +177,7 @@ components:
       additionalProperties: false
       type: object
     ExpirePreAuthKeyRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         id:
           format: uint64
@@ -292,8 +251,9 @@ components:
           type: boolean
         expiry:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         givenName:
           type: string
         id:
@@ -305,8 +265,9 @@ components:
           type: array
         lastSeen:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         machineKey:
           type: string
         name:
@@ -372,14 +333,16 @@ components:
           type: array
         createdAt:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         ephemeral:
           type: boolean
         expiration:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         id:
           format: uint64
           type: string
@@ -403,7 +366,7 @@ components:
         - aclTags
       type: object
     PolicyRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         policy:
           type: string
@@ -415,7 +378,9 @@ components:
           type: string
         updatedAt:
           format: date-time
-          type: string
+          type:
+            - string
+            - "null"
       required:
         - policy
         - updatedAt
@@ -434,8 +399,9 @@ components:
           type: boolean
         expiration:
           format: date-time
-          nullable: true
-          type: string
+          type:
+            - string
+            - "null"
         id:
           format: uint64
           type: string
@@ -467,22 +433,42 @@ components:
         - preAuthKey
       type: object
     SetApprovedRoutesRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         routes:
           items:
             type: string
-          nullable: true
-          type: array
+          type:
+            - array
+            - "null"
       type: object
     SetTagsRequestBody:
-      additionalProperties: false
+      additionalProperties: true
       properties:
         tags:
           items:
             type: string
-          nullable: true
+          type:
+            - array
+            - "null"
+      type: object
+    Status:
+      additionalProperties: false
+      properties:
+        code:
+          description: gRPC status code
+          format: int32
+          type: integer
+        details:
+          description: Always empty; kept for the 0.29 shape.
+          items: {}
           type: array
+        message:
+          type: string
+      required:
+        - code
+        - message
+        - details
       type: object
     User:
       additionalProperties: false
@@ -528,13 +514,14 @@ components:
       scheme: bearer
       type: http
 info:
-  description: Headscale control server API.
+  description: "Headscale's legacy API. It is deprecated and frozen, and Headscale 0.33 removes it: use /api/headscale/v0, which the migration guide maps each call to: https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033"
   title: Headscale API
   version: v1
-openapi: 3.0.3
+openapi: 3.1.0
 paths:
   /api/v1/apikey:
     get:
+      deprecated: true
       operationId: listApiKeys
       responses:
         "200":
@@ -543,18 +530,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/ListApiKeysOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: List API keys
       tags:
         - ApiKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
     post:
+      deprecated: true
       operationId: createApiKey
       requestBody:
         content:
@@ -569,19 +564,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/CreateApiKeyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Create API key
       tags:
         - ApiKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/apikey/expire:
     post:
+      deprecated: true
       operationId: expireApiKey
       requestBody:
         content:
@@ -596,19 +599,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExpireApiKeyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Expire API key
       tags:
         - ApiKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/apikey/{prefix}:
     delete:
+      deprecated: true
       operationId: deleteApiKey
       parameters:
         - in: path
@@ -629,19 +640,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeleteApiKeyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Delete API key
       tags:
         - ApiKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/auth/approve:
     post:
+      deprecated: true
       operationId: authApprove
       requestBody:
         content:
@@ -656,19 +675,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthApproveOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Approve a pending auth session
       tags:
         - Auth
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/auth/register:
     post:
+      deprecated: true
       operationId: authRegister
       requestBody:
         content:
@@ -683,19 +710,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthRegisterOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Register node via auth flow
       tags:
         - Auth
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/auth/reject:
     post:
+      deprecated: true
       operationId: authReject
       requestBody:
         content:
@@ -710,48 +745,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/AuthRejectOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Reject a pending auth session
       tags:
         - Auth
-  /api/v1/config:
-    get:
-      description: The configuration the server runs with, as a YAML configuration file without the client-only `cli` section. Secrets are redacted.
-      operationId: getConfig
-      parameters:
-        - description: Put each key's documentation above it, as comments.
-          explode: false
-          in: query
-          name: docs
-          schema:
-            default: true
-            description: Put each key's documentation above it, as comments.
-            type: boolean
-      responses:
-        "200":
-          content:
-            application/yaml: {}
-          description: OK
-        default:
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ErrorModel"
-          description: Error
-      security:
-        - bearer: []
-      summary: Get configuration
-      tags:
-        - Config
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/debug/node:
     post:
+      deprecated: true
       operationId: debugCreateNode
       requestBody:
         content:
@@ -766,19 +780,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Debug create node
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/health:
     get:
+      deprecated: true
       description: Reports server health, including database connectivity.
       operationId: health
       responses:
@@ -788,19 +810,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/HealthResponseBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Health check
       tags:
         - Health
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node:
     get:
+      deprecated: true
       operationId: listNodes
       parameters:
         - explode: false
@@ -815,19 +845,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/ListNodesOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: List nodes
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/backfillips:
     post:
+      deprecated: true
       operationId: backfillNodeIPs
       parameters:
         - explode: false
@@ -842,19 +880,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/BackfillNodeIPsOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Backfill node IPs
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/register:
     post:
+      deprecated: true
       operationId: registerNode
       parameters:
         - explode: false
@@ -874,19 +920,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Register node
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/{nodeId}:
     delete:
+      deprecated: true
       operationId: deleteNode
       parameters:
         - in: path
@@ -902,18 +956,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeleteNodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Delete node
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
     get:
+      deprecated: true
       operationId: getNode
       parameters:
         - in: path
@@ -929,19 +991,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Get node
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/{nodeId}/approve_routes:
     post:
+      deprecated: true
       operationId: setApprovedRoutes
       parameters:
         - in: path
@@ -963,21 +1033,39 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Set approved routes
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/{nodeId}/expire:
     post:
+      deprecated: true
       operationId: expireNode
       parameters:
+        - in: query
+          name: expiry
+          schema:
+            format: date-time
+            type: string
+        - description: When true, sets expiry to null (node will never expire).
+          in: query
+          name: disableExpiry
+          schema:
+            type: boolean
         - in: path
           name: nodeId
           required: true
@@ -996,19 +1084,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Expire node
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/{nodeId}/rename/{newName}:
     post:
+      deprecated: true
       operationId: renameNode
       parameters:
         - in: path
@@ -1029,19 +1125,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Rename node
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/node/{nodeId}/tags:
     post:
+      deprecated: true
       operationId: setTags
       parameters:
         - in: path
@@ -1063,19 +1167,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/NodeOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Set tags
       tags:
         - Nodes
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/policy:
     get:
+      deprecated: true
       operationId: getPolicy
       responses:
         "200":
@@ -1084,18 +1196,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/PolicyResponseBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Get policy
       tags:
         - Policy
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
     put:
+      deprecated: true
       operationId: setPolicy
       requestBody:
         content:
@@ -1110,19 +1230,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/PolicyResponseBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Set policy
       tags:
         - Policy
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/policy/check:
     post:
+      deprecated: true
       description: Validates the given policy against the server's live users and nodes without persisting it.
       operationId: checkPolicy
       requestBody:
@@ -1130,7 +1258,6 @@ paths:
           application/json:
             schema:
               $ref: "#/components/schemas/PolicyRequestBody"
-        required: true
       responses:
         "200":
           content:
@@ -1138,19 +1265,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/CheckPolicyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Check policy
       tags:
         - Policy
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/preauthkey:
     delete:
+      deprecated: true
       operationId: deletePreAuthKey
       parameters:
         - explode: false
@@ -1166,18 +1301,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeletePreAuthKeyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Delete pre-auth key
       tags:
         - PreAuthKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
     get:
+      deprecated: true
       operationId: listPreAuthKeys
       responses:
         "200":
@@ -1186,18 +1329,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/ListPreAuthKeysOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: List pre-auth keys
       tags:
         - PreAuthKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
     post:
+      deprecated: true
       operationId: createPreAuthKey
       requestBody:
         content:
@@ -1212,19 +1363,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/PreAuthKeyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Create pre-auth key
       tags:
         - PreAuthKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/preauthkey/expire:
     post:
+      deprecated: true
       operationId: expirePreAuthKey
       requestBody:
         content:
@@ -1239,19 +1398,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/ExpirePreAuthKeyOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Expire pre-auth key
       tags:
         - PreAuthKeys
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/user:
     get:
+      deprecated: true
       operationId: listUsers
       parameters:
         - explode: false
@@ -1277,18 +1444,26 @@ paths:
               schema:
                 $ref: "#/components/schemas/ListUsersOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: List users
       tags:
         - Users
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
     post:
+      deprecated: true
       operationId: createUser
       requestBody:
         content:
@@ -1303,19 +1478,33 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+          description: Conflict
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Create user
       tags:
         - Users
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/user/{id}:
     delete:
+      deprecated: true
       operationId: deleteUser
       parameters:
         - in: path
@@ -1331,19 +1520,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/DeleteUserOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Delete user
       tags:
         - Users
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033
   /api/v1/user/{oldId}/rename/{newName}:
     post:
+      deprecated: true
       operationId: renameUser
       parameters:
         - in: path
@@ -1364,14 +1561,27 @@ paths:
               schema:
                 $ref: "#/components/schemas/UserOutputBody"
           description: OK
+        "401":
+          content:
+            text/plain:
+              schema:
+                type: string
+          description: Unauthorized
+        "409":
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Status"
+          description: Conflict
         default:
           content:
-            application/problem+json:
+            application/json:
               schema:
-                $ref: "#/components/schemas/ErrorModel"
+                $ref: "#/components/schemas/Status"
           description: Error
       security:
         - bearer: []
       summary: Rename user
       tags:
         - Users
+      x-deprecated-reason: Headscale 0.33 removes /api/v1; use /api/headscale/v0, see https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033

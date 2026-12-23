@@ -211,12 +211,16 @@ func isValidSSHUsername(user string) bool {
 	return true
 }
 
-// CreatePreAuthKeyForIdentity mints a key for an explicit identity.
+// CreatePreAuthKeyForIdentity mints a key for an explicit identity (or tag-only when hsUserID == 0 and aclTags is non-empty).
 //
 // Unlike GenerateCommands this does not render a command: it exists for the
 // "add device" dialog, which wants the bare key.
-func (s *connectionService) CreatePreAuthKeyForIdentity(ctx context.Context, actorUserID uint, hsUserID uint64, reusable, ephemeral bool, expiration string) (*hsapi.PreAuthKey, error) {
-	if err := ensureActorCanOnboardDevice(actorUserID, hsUserID); err != nil {
+func (s *connectionService) CreatePreAuthKeyForIdentity(ctx context.Context, actorUserID uint, hsUserID uint64, reusable, ephemeral bool, expiration string, aclTags []string) (*hsapi.PreAuthKey, error) {
+	if hsUserID == 0 && len(aclTags) > 0 {
+		if err := RequirePermission(actorUserID, constants.PermNetworkKeyCreate); err != nil {
+			return nil, err
+		}
+	} else if err := ensureActorCanOnboardDevice(actorUserID, hsUserID); err != nil {
 		return nil, err
 	}
 
@@ -233,7 +237,7 @@ func (s *connectionService) CreatePreAuthKeyForIdentity(ctx context.Context, act
 	queryCtx, cancel := withServiceTimeout(ctx)
 	defer cancel()
 
-	key, createErr := client.CreatePreAuthKey(queryCtx, hsUserID, reusable, ephemeral, expiry, nil)
+	key, createErr := client.CreatePreAuthKey(queryCtx, hsUserID, reusable, ephemeral, expiry, aclTags)
 	if createErr != nil {
 		return nil, unifyerror.HeadscaleAPIError(createErr)
 	}
