@@ -106,8 +106,7 @@ func (c *Client) ExpireAPIKey(ctx context.Context, id uint64, prefix string) err
 	if id != 0 {
 		sid := strconv.FormatUint(id, 10)
 		body.Id = &sid
-	}
-	if prefix != "" {
+	} else if prefix != "" {
 		body.Prefix = &prefix
 	}
 	if _, err := c.do(ctx, "expiring API key", http.MethodPost, "/api/v1/apikey/expire", nil, body); err != nil {
@@ -118,9 +117,11 @@ func (c *Client) ExpireAPIKey(ctx context.Context, id uint64, prefix string) err
 }
 
 // DeleteAPIKey deletes a Headscale API key by prefix and optional id.
+// Headscale rejects requests that provide both id and prefix, so when prefix
+// is present in the path we omit the id query parameter.
 func (c *Client) DeleteAPIKey(ctx context.Context, prefix string, id uint64) error {
 	var q url.Values
-	if id != 0 {
+	if prefix == "" && id != 0 {
 		q = url.Values{}
 		q.Set("id", strconv.FormatUint(id, 10))
 	}

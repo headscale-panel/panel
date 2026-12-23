@@ -93,7 +93,7 @@ export default function RenameDeviceModal({ open, device, onCancel, onSuccess }:
       width={460}
     >
       <Text type="secondary" className="block mb-4">
-        {t.devices.renameDialogDesc.replace('{name}', device?.name || '')}
+        {t.devices.renameDialogDesc.replace('{name}', device?.given_name || device?.name || '')}
       </Text>
       <div>
         <Text className="form-label">{t.devices.newNameLabel}</Text>

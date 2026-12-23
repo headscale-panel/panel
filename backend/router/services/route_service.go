@@ -20,6 +20,7 @@ import (
 	"fmt"
 	"headscale-panel/pkg/constants"
 	"headscale-panel/pkg/unifyerror"
+	"net/http"
 	"net/netip"
 )
 
@@ -231,8 +232,16 @@ func (s *routeService) DisableRouteWithContext(ctx context.Context, actorUserID 
 		}
 	}
 
-	if _, setErr := client.SetApprovedRoutes(queryCtx, machineID, approved); setErr != nil {
+	updatedNode, setErr := client.SetApprovedRoutes(queryCtx, machineID, approved)
+	if setErr != nil {
 		return unifyerror.HeadscaleAPIError(setErr)
+	}
+	if updatedNode != nil {
+		for _, r := range updatedNode.ApprovedRoutes {
+			if toRemove[r] {
+				return unifyerror.New(http.StatusConflict, unifyerror.CodeConflict, "Route is auto-approved by ACL policy and cannot be disabled here")
+			}
+		}
 	}
 	return nil
 }

@@ -238,7 +238,7 @@ export default function AccountDetailDrawer({
                   loading={savingBasic}
                   onClick={() => void handleSaveBasic()}
                 >
-                  {pa.detail.binding.saveBindings}
+                  {t.common.actions.save}
                 </Button>
               </Space>
             )

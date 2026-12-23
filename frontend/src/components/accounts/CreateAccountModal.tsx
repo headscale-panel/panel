@@ -50,12 +50,12 @@ export default function CreateAccountModal({ open, roles, onCancel, onSuccess }:
   };
 
   const handleOk = async () => {
-    if (!form.username) {
-      message.warning(pa.create.usernameLabel);
+    if (!form.username.trim()) {
+      message.warning(`${pa.create.usernameLabel} (${t.login.requiredFields})`);
       return;
     }
     if (!form.password) {
-      message.warning(pa.create.passwordLabel);
+      message.warning(`${pa.create.passwordLabel} (${t.login.requiredFields})`);
       return;
     }
     if (!form.role_id) {

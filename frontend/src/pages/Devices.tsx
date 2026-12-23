@@ -52,7 +52,7 @@ import {
 } from 'antd';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
-import { authApi, deviceApi } from '@/api';
+import { authApi, deviceApi, networkIdentityApi } from '@/api';
 import DashboardLayout from '@/components/DashboardLayout';
 import AddDeviceModal from '@/components/devices/AddDeviceModal';
 import PageHeaderStatCards from '@/components/PageHeaderStatCards';
@@ -119,12 +119,33 @@ export default function Devices() {
   const canDeleteDevice = hasPermission(user, PermissionCode.NetworkDeviceDelete)
     || hasPermission(user, PermissionCode.NetworkDeviceDeleteSelf);
 
+  const canListIdentities = hasPermission(user, PermissionCode.NetworkIdentityList);
+
   // Devices are created against a tailnet identity, not a username: the
   // self-service path uses whichever identity this account owns.
   const { data: ownIdentities } = useRequest<NetworkIdentity[], []>(
     async () => (canCreatePreAuthKey || canRegisterNode
       ? authApi.meNetworkIdentities().catch((): NetworkIdentity[] => [])
       : []),
+  );
+  const { data: allIdentityOptions = [] } = useRequest<Array<{ id: number; name: string }>, []>(
+    async () => {
+      if (!canListIdentities)
+        return [];
+      const res = await networkIdentityApi.list().catch(() => []);
+      const list = Array.isArray(res)
+        ? res
+        : ((res as { list?: NetworkIdentity[]; items?: NetworkIdentity[] })?.list
+          ?? (res as { items?: NetworkIdentity[] })?.items
+          ?? []);
+      return list
+        .map((u) => ({
+          id: Number(u.hs_user_id),
+          name: u.display_name || u.name || '',
+        }))
+        .filter((u) => Number.isFinite(u.id) && u.id > 0 && Boolean(u.name));
+    },
+    { refreshDeps: [canListIdentities] },
   );
   const ownerIdentity = ownIdentities?.find((identity) => identity.is_primary) ?? ownIdentities?.[0];
   const ownerId = ownerIdentity?.hs_user_id ?? 0;
@@ -233,9 +254,7 @@ export default function Devices() {
   const taggedOnlyCount = devices.filter((device) => getIdentityKind(device) === DeviceIdentityFilter.Tagged).length;
 
   const openAddDeviceDialog = () => {
-    if (ownerId === 0) {
-      // Without a bound tailnet identity there is nobody to register the device
-      // for, and inventing a name would create a headscale user nobody owns.
+    if (ownerId === 0 && allIdentityOptions.length === 0) {
       message.error(t.devices.selectUserFirst);
       return;
     }
@@ -349,7 +368,7 @@ export default function Devices() {
 
   return (
     <DashboardLayout>
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-6 overflow-x-hidden">
         <div className="flex justify-between items-start flex-wrap gap-3">
           <div>
             <Title level={4} className="m-0">{t.sidebar.devices}</Title>
@@ -549,9 +568,19 @@ export default function Devices() {
                               type="text"
                               size="small"
                               icon={<CloudUploadOutlined />}
-                              onClick={async () => {
-                                await deviceApi.updateClient(device.id);
-                                message.success('Client update requested');
+                              onClick={() => {
+                                Modal.confirm({
+                                  title: 'Request Client Update',
+                                  content: `Send a client update request to "${device.given_name || device.name}"?`,
+                                  onOk: async () => {
+                                    try {
+                                      await deviceApi.updateClient(device.id);
+                                      message.success('Client update requested');
+                                    } catch (err: any) {
+                                      message.error(err?.message || t.common.errors.operationFailed);
+                                    }
+                                  },
+                                });
                               }}
                               disabled={!canRenameDevice}
                             />
@@ -592,9 +621,10 @@ export default function Devices() {
         </Card>
 
         <AddDeviceModal
-          open={addDeviceDialogOpen && ownerId > 0}
+          open={addDeviceDialogOpen && (ownerId > 0 || allIdentityOptions.length > 0)}
           ownerId={ownerId}
           ownerName={ownerName || (user?.username ?? '')}
+          identityOptions={allIdentityOptions}
           canCreatePreAuthKey={canCreatePreAuthKey}
           canRegisterNode={canRegisterNode}
           onCancel={() => setAddDeviceDialogOpen(false)}

@@ -106,7 +106,7 @@ export default function Sidebar({
     if (path === '/')
       return location === '/';
     return location === path;
-  }) || 'dashboard';
+  }) || '';
 
   const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
     const path = menuPaths[key];

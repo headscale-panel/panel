@@ -45,6 +45,12 @@ code, pre, .font-mono {
   border-radius: 3px;
 }
 
+/* Keep Ant Design Tour spotlight mask from intercepting popover button clicks */
+.ant-tour-mask,
+.ant-tour-mask * {
+  pointer-events: none !important;
+}
+
 ::-webkit-scrollbar-thumb:hover {
   background: rgba(0, 0, 0, 0.25);
 }

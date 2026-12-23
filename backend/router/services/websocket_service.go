@@ -562,10 +562,7 @@ func collectDeviceCountMetrics(ctx context.Context) map[string]interface{} {
 
 	online := 0
 	for _, node := range nodes {
-		if node.LastSeen == nil {
-			continue
-		}
-		if time.Since(*node.LastSeen) < 5*time.Minute {
+		if node.Online {
 			online++
 		}
 	}

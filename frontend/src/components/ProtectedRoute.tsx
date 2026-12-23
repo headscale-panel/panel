@@ -22,7 +22,7 @@ import { useLocation } from 'wouter';
 import { authApi } from '@/api';
 import { redirectToLogin } from '@/lib/auth';
 import { UserRole } from '@/lib/enums';
-import { getDefaultRouteForUser, hasAnyPermission } from '@/lib/permissions';
+import { hasAnyPermission } from '@/lib/permissions';
 import { useAuthStore } from '@/lib/store';
 
 interface ProtectedRouteProps {
@@ -82,12 +82,12 @@ export default function ProtectedRoute({
 
     // Wait until user profile is loaded before applying admin redirect.
     if (requireAdmin && user && user.role !== UserRole.Admin) {
-      setLocation(getDefaultRouteForUser(user));
+      setLocation('/unauthorized');
       return;
     }
 
     if (requiredPermissions?.length && user && !hasAnyPermission(user, requiredPermissions)) {
-      setLocation(getDefaultRouteForUser(user));
+      setLocation('/unauthorized');
     }
   }, [isAuthenticated, pendingProfile, user, requireAdmin, requiredPermissions, setLocation]);
 

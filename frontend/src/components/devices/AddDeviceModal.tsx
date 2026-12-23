@@ -28,6 +28,8 @@ interface AddDeviceModalProps {
   /** Headscale user id the new device will belong to. */
   ownerId: number;
   ownerName: string;
+  /** Optional list of selectable identities when no fixed owner is bound. */
+  identityOptions?: Array<{ id: number; name: string }>;
   canCreatePreAuthKey: boolean;
   canRegisterNode: boolean;
   onCancel: () => void;
@@ -38,6 +40,7 @@ export default function AddDeviceModal({
   open,
   ownerId,
   ownerName,
+  identityOptions,
   canCreatePreAuthKey,
   canRegisterNode,
   onCancel,
@@ -45,6 +48,7 @@ export default function AddDeviceModal({
 }: AddDeviceModalProps) {
   const t = useTranslation();
 
+  const [selectedOwnerId, setSelectedOwnerId] = useState<number>(ownerId);
   const [activeTab, setActiveTab] = useState(canCreatePreAuthKey ? 'preauth' : 'machine');
   const [reusable, setReusable] = useState(false);
   const [ephemeral, setEphemeral] = useState(false);
@@ -54,10 +58,13 @@ export default function AddDeviceModal({
   const [machineKey, setMachineKey] = useState('');
   const [registering, setRegistering] = useState(false);
 
+  const effectiveOwnerId = ownerId > 0 ? ownerId : selectedOwnerId;
+
   const handleAfterOpenChange = (nextOpen: boolean) => {
     if (!nextOpen)
       return;
 
+    setSelectedOwnerId(ownerId > 0 ? ownerId : (identityOptions?.[0]?.id ?? 0));
     setActiveTab(canCreatePreAuthKey ? 'preauth' : 'machine');
     setReusable(false);
     setEphemeral(false);
@@ -68,9 +75,14 @@ export default function AddDeviceModal({
   };
 
   const handleGenerateKey = async () => {
+    const targetOwnerId = tagOnly && aclTags.length > 0 ? 0 : effectiveOwnerId;
+    if (!(tagOnly && aclTags.length > 0) && targetOwnerId <= 0) {
+      message.error(t.devices.selectUserFirst);
+      return;
+    }
     try {
       const res = await deviceApi.createPreAuthKey({
-        hs_user_id: tagOnly && aclTags.length > 0 ? 0 : ownerId,
+        hs_user_id: targetOwnerId,
         reusable,
         ephemeral,
         expiration: '24h',
@@ -89,13 +101,17 @@ export default function AddDeviceModal({
   };
 
   const handleRegisterDevice = async () => {
+    if (effectiveOwnerId <= 0) {
+      message.error(t.devices.selectUserFirst);
+      return;
+    }
     if (!machineKey.trim()) {
       message.error(t.devices.machineKeyRequired);
       return;
     }
     setRegistering(true);
     try {
-      await deviceApi.register({ hs_user_id: ownerId, key: machineKey.trim() });
+      await deviceApi.register({ hs_user_id: effectiveOwnerId, key: machineKey.trim() });
       message.success(t.devices.registerNodeSuccess);
       onCancel();
       onSuccess();
@@ -124,7 +140,22 @@ export default function AddDeviceModal({
       <div className="mb-3">
         <Text className="text-13px">{t.devices.tableOwner}</Text>
         <div className="mt-1">
-          <Tag color="blue">{ownerName}</Tag>
+          {ownerId > 0
+            ? (
+                <Tag color="blue">{ownerName}</Tag>
+              )
+            : (
+                <Select
+                  className="w-full"
+                  value={selectedOwnerId || undefined}
+                  onChange={(val) => setSelectedOwnerId(val)}
+                  placeholder={t.devices.selectUserFirst}
+                  options={(identityOptions ?? []).map((opt) => ({
+                    label: opt.name,
+                    value: opt.id,
+                  }))}
+                />
+              )}
         </div>
       </div>
 

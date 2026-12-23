@@ -606,10 +606,18 @@ export function normalizeOIDCForm(savedValue: unknown): OIDCFormValues {
   return { ...defaultOIDCFormValues };
 }
 
-export function normalizeOverview(value: unknown): { dns_record_count: number } {
+export function normalizeOverview(value: unknown): {
+  dns_record_count: number;
+  device_count: number;
+  online_device_count: number;
+  identity_count: number;
+} {
   const data = asRecord(value) ?? {};
   return {
     dns_record_count: asNumber(data.dns_record_count),
+    device_count: asNumber(data.device_count),
+    online_device_count: asNumber(data.online_device_count),
+    identity_count: asNumber(data.identity_count),
   };
 }
 

@@ -369,21 +369,24 @@ export function buildGraphData(data: TopologyData, alwaysVisible?: Set<string>):
         accent: identityColor(identity.colorIndex),
       },
     })),
-    edges: data.identities.flatMap((identity) => [
-      {
-        id: `structure:server:${identity.id}`,
-        source: data.server.id,
-        target: `identity-node:${identity.id}`,
-        data: { kind: 'structure', relation: 'backbone', online: identity.online },
-      },
-      ...data.devices
-        .filter((device) => device.userId === identity.id)
-        .map((device) => ({
-          id: `structure:identity:${identity.id}:${device.id}`,
-          source: `identity-node:${identity.id}`,
-          target: device.id,
-          data: { kind: 'structure', relation: 'member', online: device.online },
-        })),
-    ]),
+    edges: data.identities.flatMap((identity) => {
+      const accent = identityColor(identity.colorIndex);
+      return [
+        {
+          id: `structure:server:${identity.id}`,
+          source: data.server.id,
+          target: `identity-node:${identity.id}`,
+          data: { kind: 'structure', relation: 'backbone', online: identity.online, accent },
+        },
+        ...data.devices
+          .filter((device) => device.userId === identity.id)
+          .map((device) => ({
+            id: `structure:identity:${identity.id}:${device.id}`,
+            source: `identity-node:${identity.id}`,
+            target: device.id,
+            data: { kind: 'structure', relation: 'member', online: device.online, accent },
+          })),
+      ];
+    }),
   };
 }

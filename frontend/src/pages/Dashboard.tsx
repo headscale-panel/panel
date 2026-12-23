@@ -36,9 +36,12 @@ import {
   normalizeOverview,
   normalizeTopology,
 } from '@/lib/normalizers';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 export default function Dashboard() {
   const t = useTranslation();
+  const { user } = useAuthStore();
   const [refreshing, setRefreshing] = useState(false);
   const [stats, setStats] = useState<DashboardStats>({
     onlineDevices: 0,
@@ -76,12 +79,20 @@ export default function Dashboard() {
     }
   });
 
+  const canListDevices = hasPermission(user, PermissionCode.NetworkDeviceList)
+    || hasPermission(user, PermissionCode.NetworkDeviceListSelf);
+  const canListIdentities = hasPermission(user, PermissionCode.NetworkIdentityList);
+  const canViewTopologyACL = hasPermission(user, PermissionCode.TopologyACLView);
+  const canViewTopology = canViewTopologyACL || hasPermission(user, PermissionCode.TopologyView);
+
   const fetchDashboardData = async () => {
-    // Fetch data from multiple APIs in parallel
+    // Fetch only endpoints the current user has permission to call.
     const [devicesRes, usersRes, topologyRes, overviewRes] = await Promise.allSettled([
-      deviceApi.list(),
-      networkIdentityApi.list(),
-      dashboardApi.getTopologyWithACL(),
+      canListDevices ? deviceApi.list() : Promise.resolve(null),
+      canListIdentities ? networkIdentityApi.list() : Promise.resolve(null),
+      canViewTopologyACL
+        ? dashboardApi.getTopologyWithACL()
+        : (canViewTopology ? dashboardApi.getTopology() : Promise.resolve(null)),
       dashboardApi.getOverview(),
     ]);
 
@@ -95,10 +106,13 @@ export default function Dashboard() {
     let totalUsers = 0;
     let dnsRecordCount = 0;
 
-    // Extract overview data if available
+    // Extract overview data as baseline (available to all dashboard:view users)
     if (overviewRes.status === 'fulfilled' && overviewRes.value) {
       const ov = normalizeOverview(overviewRes.value);
       dnsRecordCount = ov.dns_record_count;
+      totalDevices = ov.device_count;
+      onlineDevices = ov.online_device_count;
+      totalUsers = ov.identity_count;
     }
 
     // Prefer topology API data (has correct string IDs and proper structure)

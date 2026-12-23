@@ -29,7 +29,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { I18nProvider } from './i18n/I18nProvider';
 import { useI18n } from './i18n/index';
 import { ThemeMode } from './lib/enums';
-import { DASHBOARD_PERMISSIONS, METRICS_PERMISSIONS, PermissionCode, SELF_DEVICE_PERMISSIONS } from './lib/permissions';
+import { DASHBOARD_PERMISSIONS, hasPermission, METRICS_PERMISSIONS, PermissionCode, SELF_DEVICE_PERMISSIONS } from './lib/permissions';
 import { useAuthStore, useSystemStatusStore } from './lib/store';
 import Accounts from './pages/Accounts';
 import ACL from './pages/ACL';
@@ -109,11 +109,13 @@ function SetupGuard({ children }: { children: ReactNode }) {
 
 /** Fetches the global system status once after the user is authenticated. */
 function SystemStatusLoader() {
-  const { isAuthenticated } = useAuthStore();
+  const { isAuthenticated, user } = useAuthStore();
   const { setStatus, setLoading, lastFetchedAt } = useSystemStatusStore();
 
   useEffect(() => {
-    if (!isAuthenticated || lastFetchedAt !== null)
+    if (!isAuthenticated || !user || lastFetchedAt !== null)
+      return;
+    if (!hasPermission(user, PermissionCode.SystemHealthView))
       return;
 
     setLoading(true);
@@ -122,7 +124,7 @@ function SystemStatusLoader() {
       .then((data) => setStatus(data))
       .catch(() => { /* non-fatal – components handle missing status gracefully */ })
       .finally(() => setLoading(false));
-  }, [isAuthenticated]);
+  }, [isAuthenticated, user, lastFetchedAt, setStatus, setLoading]);
 
   return null;
 }

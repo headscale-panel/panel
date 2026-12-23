@@ -235,6 +235,10 @@ export default function Settings() {
   const handleSaveSso = async () => {
     if (!ssoForm)
       return;
+    if (ssoForm.enabled && (!ssoForm.issuer?.trim() || !ssoForm.client_id?.trim())) {
+      message.warning('Issuer and Client ID are required');
+      return;
+    }
     setSavingSso(true);
     try {
       const next = await panelSSOApi.save({

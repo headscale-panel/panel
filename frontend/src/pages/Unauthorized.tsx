@@ -15,15 +15,22 @@
  * along with this program. If not, see <http://www.gnu.org/licenses/>.
  */
 
-import { LogoutOutlined, SmileOutlined } from '@ant-design/icons';
+import { HomeOutlined, LogoutOutlined, SmileOutlined } from '@ant-design/icons';
 import { Button, Result, Space, Typography } from 'antd';
+import { useLocation } from 'wouter';
 import { useTranslation } from '@/i18n';
 import { clearStoredAuthState, PANEL_LOGIN_PATH } from '@/lib/auth';
+import { getDefaultRouteForUser } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 const { Text } = Typography;
 
 export default function Unauthorized() {
   const t = useTranslation();
+  const [, setLocation] = useLocation();
+  const { user } = useAuthStore();
+  const defaultRoute = getDefaultRouteForUser(user);
+  const canGoHome = Boolean(user && defaultRoute && defaultRoute !== '/unauthorized');
 
   const handleLogout = () => {
     clearStoredAuthState();
@@ -42,9 +49,16 @@ export default function Unauthorized() {
           </Space>
         )}
         extra={(
-          <Button type="primary" danger icon={<LogoutOutlined />} onClick={handleLogout}>
-            {t.unauthorized.logout}
-          </Button>
+          <Space>
+            {canGoHome && (
+              <Button type="primary" icon={<HomeOutlined />} onClick={() => setLocation(defaultRoute)}>
+                {t.sidebar.dashboard}
+              </Button>
+            )}
+            <Button type={canGoHome ? 'default' : 'primary'} danger icon={<LogoutOutlined />} onClick={handleLogout}>
+              {t.unauthorized.logout}
+            </Button>
+          </Space>
         )}
       />
     </div>

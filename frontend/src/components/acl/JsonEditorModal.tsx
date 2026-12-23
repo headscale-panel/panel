@@ -22,7 +22,7 @@ import * as monaco from 'monaco-editor/esm/vs/editor/editor.api';
 import EditorWorker from 'monaco-editor/esm/vs/editor/editor.worker?worker';
 import JsonWorker from 'monaco-editor/esm/vs/language/json/json.worker?worker';
 import { jsonDefaults } from 'monaco-editor/esm/vs/language/json/monaco.contribution';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { aclApi } from '@/api';
 import { useTranslation } from '@/i18n/index';
 
@@ -67,9 +67,15 @@ interface JsonEditorModalProps {
 export default function JsonEditorModal({ open, initialJson, isDarkMode, onCancel, onSuccess }: JsonEditorModalProps) {
   const t = useTranslation();
   const { token } = theme.useToken();
-  const [jsonContent, setJsonContent] = useState('');
+  const [jsonContent, setJsonContent] = useState(initialJson);
   const [saving, setSaving] = useState(false);
   const [checking, setChecking] = useState(false);
+
+  useEffect(() => {
+    if (open) {
+      setJsonContent(initialJson);
+    }
+  }, [open, initialJson]);
 
   const handleAfterOpenChange = (nextOpen: boolean) => {
     if (nextOpen) {

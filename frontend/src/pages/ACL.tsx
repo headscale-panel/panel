@@ -51,7 +51,7 @@ import {
 } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { useRequest } from 'ahooks';
-import { Alert, Button, Card, Empty, message, Space, Spin, Tag, theme, Tooltip, Typography } from 'antd';
+import { Alert, Button, Card, Empty, message, Popconfirm, Space, Spin, Tag, theme, Tooltip, Typography } from 'antd';
 import { useCallback, useMemo, useState } from 'react';
 import { useLocation } from 'wouter';
 import { aclApi } from '@/api';
@@ -360,23 +360,23 @@ export default function ACL() {
             <Title level={4} className="page-title">{t.acl.title}</Title>
             <Text type="secondary">{t.acl.description}</Text>
           </div>
-          <Space>
+          <Space wrap>
             <Tooltip title={t.common.actions.refresh}>
-              <Button icon={<ReloadOutlined spin={saving} />} onClick={loadData} disabled={saving} />
+              <Button icon={<ReloadOutlined spin={saving} />} onClick={loadData} disabled={saving} aria-label={t.common.actions.refresh} />
             </Tooltip>
             <Button
               onClick={async () => {
                 try {
                   await aclApi.reload();
-                  message.success('Policy reloaded');
+                  message.success(t.acl.syncSuccess);
                   void loadData();
                 } catch (err: any) {
-                  message.error(err?.message || 'Policy reload failed');
+                  message.error(err?.message || t.common.errors.operationFailed);
                 }
               }}
               disabled={saving}
             >
-              Reload
+              {t.acl.reloadPolicy || t.common.actions.refresh}
             </Button>
             <Button data-tour-id="acl-sync" icon={<DatabaseOutlined />} onClick={handleSyncResources} disabled={saving}>{t.acl.syncResources}</Button>
             <Button data-tour-id="acl-json" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.jsonEditor}</Button>
@@ -427,7 +427,7 @@ export default function ACL() {
         />
 
         <Card>
-          <div className="flex items-start justify-between gap-4 mb-4">
+          <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
             <div>
               <Title level={5} className="mb-1!">{t.acl.grantsTitle}</Title>
               <Text type="secondary" className="text-13px">{t.acl.grantsDesc}</Text>
@@ -480,7 +480,7 @@ export default function ACL() {
         </Card>
 
         <Card>
-          <div className="flex items-start justify-between gap-4 mb-4">
+          <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
             <div>
               <Title level={5} className="mb-1!">{t.acl.policyFeaturesTitle}</Title>
               <Text type="secondary" className="text-13px">{t.acl.policyFeaturesDesc}</Text>
@@ -582,7 +582,16 @@ export default function ACL() {
                           <Space size={4} className="flex-shrink-0">
                             <Tooltip title={t.common.actions.edit}><Button type="text" size="small" icon={<EditOutlined />} onClick={() => handleOpenEditDialog(rule, index)} /></Tooltip>
                             <Tooltip title={t.acl.copy}><Button type="text" size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(rule, null, 2)); message.success(t.acl.ruleCopied); }} /></Tooltip>
-                            <Tooltip title={t.common.actions.delete}><Button type="text" size="small" danger icon={<DeleteOutlined />} onClick={() => handleDeleteRule(index)} disabled={saving} /></Tooltip>
+                            <Tooltip title={t.common.actions.delete}>
+                              <Popconfirm
+                                title={t.common.actions.delete}
+                                description={t.acl.confirmDeleteRule || 'Are you sure you want to delete this ACL rule?'}
+                                onConfirm={() => handleDeleteRule(index)}
+                                okButtonProps={{ danger: true, loading: saving }}
+                              >
+                                <Button type="text" size="small" danger icon={<DeleteOutlined />} disabled={saving} />
+                              </Popconfirm>
+                            </Tooltip>
                           </Space>
                         </SortableRuleCard>
                       ))}

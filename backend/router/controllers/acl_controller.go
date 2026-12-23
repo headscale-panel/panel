@@ -278,7 +278,7 @@ func (c *ACLController) UpdateRuleByIndex(ctx *gin.Context) {
 
 // DeleteRuleByIndexQuery is the query parameter struct for DeleteRuleByIndex.
 type DeleteRuleByIndexQuery struct {
-	Index int `form:"index" binding:"required"`
+	Index *int `form:"index" binding:"required,min=0"`
 }
 
 // DeleteRuleByIndex godoc
@@ -299,7 +299,7 @@ func (c *ACLController) DeleteRuleByIndex(ctx *gin.Context) {
 	}
 
 	userID := ctx.GetUint("userID")
-	if err := services.ACLService.DeleteRuleByIndexWithContext(ctx.Request.Context(), userID, q.Index); err != nil {
+	if err := services.ACLService.DeleteRuleByIndexWithContext(ctx.Request.Context(), userID, *q.Index); err != nil {
 		unifyerror.Fail(ctx, err)
 		return
 	}

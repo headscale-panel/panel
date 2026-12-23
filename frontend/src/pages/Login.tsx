@@ -17,7 +17,7 @@
 
 import { EyeInvisibleOutlined, EyeTwoTone, GlobalOutlined, LoadingOutlined, LockOutlined, SafetyCertificateOutlined, UserOutlined } from '@ant-design/icons';
 import { useRequest } from 'ahooks';
-import { Button, Card, Divider, Input, message, Space, Spin, theme, Typography } from 'antd';
+import { Alert, Button, Card, Divider, Input, message, Space, Spin, theme, Typography } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 import { useLocation, useSearch } from 'wouter';
 import { authApi } from '@/api';
@@ -43,6 +43,7 @@ export default function Login() {
   const [totpCode, setTotpCode] = useState('');
   const [oidcLoading, setOidcLoading] = useState(false);
   const [ssoStatus, setSsoStatus] = useState<{ enabled: boolean } | null>(null);
+  const [loginError, setLoginError] = useState('');
 
   useEffect(() => {
     if (isAuthenticated)
@@ -128,11 +129,14 @@ export default function Login() {
   }, [setAuth, setLocation, t]);
 
   const handleLogin = async () => {
+    setLoginError('');
     if (!username.trim() || !password.trim()) {
+      setLoginError(t.login.requiredFields);
       message.error(t.login.requiredFields);
       return;
     }
     if (totpRequired && !totpCode.trim()) {
+      setLoginError(t.login.totpRequired);
       message.error(t.login.totpRequired);
       return;
     }
@@ -162,6 +166,8 @@ export default function Login() {
 
       if (isTotpError && !totpRequired && errorMessage.includes('required')) {
         setTotpRequired(true);
+      } else {
+        setLoginError(err?.response?.data?.msg || err?.message || t.common.errors.operationFailed);
       }
     }
   };
@@ -227,12 +233,20 @@ export default function Login() {
         <Card>
           <form onSubmit={(e) => { e.preventDefault(); handleLogin(); }}>
             <Space direction="vertical" size="middle" className="w-full">
+              {loginError && (
+                <Alert type="error" showIcon message={loginError} role="alert" />
+              )}
               <div>
-                <Text className="form-label">{t.login.usernameLabel}</Text>
+                <label htmlFor="login-username" className="form-label">{t.login.usernameLabel}</label>
                 <Input
+                  id="login-username"
+                  name="username"
                   prefix={<UserOutlined />}
                   value={username}
-                  onChange={(e) => setUsername(e.target.value)}
+                  onChange={(e) => {
+                    setUsername(e.target.value); if (loginError)
+                      setLoginError('');
+                  }}
                   placeholder={t.login.usernamePlaceholder}
                   autoComplete="username"
                   autoFocus
@@ -241,11 +255,16 @@ export default function Login() {
               </div>
 
               <div>
-                <Text className="form-label">{t.login.passwordLabel}</Text>
+                <label htmlFor="login-password" className="form-label">{t.login.passwordLabel}</label>
                 <Input.Password
+                  id="login-password"
+                  name="password"
                   prefix={<LockOutlined />}
                   value={password}
-                  onChange={(e) => setPassword(e.target.value)}
+                  onChange={(e) => {
+                    setPassword(e.target.value); if (loginError)
+                      setLoginError('');
+                  }}
                   placeholder={t.login.passwordPlaceholder}
                   autoComplete="current-password"
                   size="large"

@@ -47,6 +47,7 @@ export const PermissionCode = {
   AccountCreate: 'account:create',
   AccountDelete: 'account:delete',
   MetricsView: 'metrics:view',
+  SystemHealthView: 'system:health:view',
 } as const;
 
 export const SELF_DEVICE_PERMISSIONS = [
