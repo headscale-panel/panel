@@ -39,11 +39,9 @@ type PanelHealth struct {
 
 // HeadscaleHealth is the upstream connection state.
 type HeadscaleHealth struct {
-	State       string `json:"state"`
-	Detail      string `json:"detail,omitempty"`
-	Commit      string `json:"commit,omitempty"`
-	InBaseline  bool   `json:"in_baseline"`
-	BaselineTip string `json:"baseline_commit"`
+	State  string `json:"state"`
+	Detail string `json:"detail,omitempty"`
+	Commit string `json:"commit,omitempty"`
 }
 
 // ConfigHealth reports drift between the panel's model and the live config.
@@ -71,18 +69,15 @@ func SystemHealth(ctx context.Context) (*HealthReport, error) {
 			Initialized:   setupInitialized(),
 		},
 		Headscale: HeadscaleHealth{
-			State:       string(hsapi.StateUnreachable),
-			BaselineTip: hsapi.AdaptedHeadscaleCommit,
+			State: string(hsapi.StateUnreachable),
 		},
 	}
 
 	if probe, detail := probeCurrentConnection(ctx); probe != nil {
 		report.Headscale = HeadscaleHealth{
-			State:       string(probe.State),
-			Detail:      firstNonEmpty(probe.Detail, detail),
-			Commit:      probe.Commit,
-			InBaseline:  probe.Baseline == hsapi.BaselineMatch,
-			BaselineTip: hsapi.AdaptedHeadscaleCommit,
+			State:  string(probe.State),
+			Detail: firstNonEmpty(probe.Detail, detail),
+			Commit: probe.Commit,
 		}
 	}
 

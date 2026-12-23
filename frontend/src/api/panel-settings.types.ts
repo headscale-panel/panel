@@ -24,12 +24,6 @@ export interface ConnectionSettings {
   tls_ca_cert?: string;
   has_api_key: boolean;
   is_configured: boolean;
-  /**
-   * Present only when the stored settings predate headscale 0.30. The value is a
-   * gRPC port, which cannot be converted into an HTTP API address, so the
-   * operator has to enter one.
-   */
-  legacy_grpc_addr?: string;
 }
 
 export type GetConnectionRes = ConnectionSettings;
@@ -62,8 +56,6 @@ export interface TestConnectionRes {
   state: ConnState;
   detail?: string;
   commit?: string;
-  in_baseline: boolean;
-  baseline_commit?: string;
 }
 
 export interface ReconcileRes {

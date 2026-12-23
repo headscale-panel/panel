@@ -26,8 +26,8 @@ readonly HS_ETC_DIR="${DEV_DATA_DIR}/headscale/etc"
 readonly HS_LIB_DIR="${DEV_DATA_DIR}/headscale/lib"
 readonly PANEL_DATA_DIR="${DEV_DATA_DIR}/panel"
 readonly INFLUXDB_DATA_DIR="${DEV_DATA_DIR}/influxdb"
-readonly HS_ADAPTED_FILE="${BACKEND_DIR}/pkg/hsapi/adapted.go"
 readonly HS_SPEC_DIR="${BACKEND_DIR}/pkg/hsapi/spec"
+readonly HS_BASELINE_FILE="${HS_SPEC_DIR}/BASELINE"
 
 # State files
 readonly API_KEY_STATE_FILE="${STATE_DIR}/api-key.env"
@@ -116,7 +116,6 @@ readonly -a DEFAULT_SELF_SIGNED_SANS=(
 # Regex patterns
 readonly IPV4_REGEX='^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$'
 readonly HS_API_KEY_REGEX='hskey-api-[A-Za-z0-9-]+'
-readonly ADAPTED_COMMIT_SED_EXPR='s/.*AdaptedHeadscaleCommit *= *"\([^"]*\)".*/\1/p'
 readonly TUN_DEVICE_PATH="/dev/net/tun"
 
 # ANSI colors

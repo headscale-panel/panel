@@ -23,10 +23,10 @@ load_dev_env() {
 }
 
 read_adapted_commit() {
-    [[ -f "${HS_ADAPTED_FILE}" ]] || die "missing ${HS_ADAPTED_FILE}"
+    [[ -f "${HS_BASELINE_FILE}" ]] || die "missing ${HS_BASELINE_FILE}"
     local commit
-    commit="$(sed -n "${ADAPTED_COMMIT_SED_EXPR}" "${HS_ADAPTED_FILE}" | head -n1)"
-    [[ -n "${commit}" ]] || die "AdaptedHeadscaleCommit not found in ${HS_ADAPTED_FILE}"
+    commit="$(tr -d '[:space:]' <"${HS_BASELINE_FILE}")"
+    [[ -n "${commit}" ]] || die "baseline commit is empty in ${HS_BASELINE_FILE}"
     printf '%s' "${commit}"
 }
 
@@ -43,13 +43,7 @@ adapted_image_tag() {
 apply_dev_profile() {
     export PROFILE="${PROFILE:-${DEFAULT_DEV_PROFILE}}"
     export DEV_DATA_DIR
-    if [[ "${HS_BUILD_FROM_SOURCE:-0}" == "1" ]]; then
-        local commit
-        commit="$(read_adapted_commit)"
-        export HEADSCALE_IMAGE="${HEADSCALE_IMAGE_SOURCE:-$(adapted_image_tag "${commit}")}"
-    else
-        export HEADSCALE_IMAGE="${HEADSCALE_IMAGE_RELEASE:-${DEFAULT_HEADSCALE_RELEASE_IMAGE}}"
-    fi
+    export HEADSCALE_IMAGE="${HEADSCALE_IMAGE_RELEASE:-${DEFAULT_HEADSCALE_RELEASE_IMAGE}}"
 }
 
 headscale_base_url() {

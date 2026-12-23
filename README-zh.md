@@ -366,7 +366,8 @@ server {
 | 适配基线   | `juanfont/headscale@69349bdcd3f301592a8c364491109876859ac257`                                                             |
 | 基线版本   | `0.30.0-beta.1`                                                                                                           |
 | 版本门禁   | 能力探测——`/api/v1/health` 有响应即视为 ≥ 0.30。`/version` 的版本字符串在开发构建中可能为空或 `dev`，因此不作为门禁依据。 |
-| 使用的 API | `/api/v1/{apikey,auth,health,node,policy,preauthkey,user}`                                                                |
+| 使用的 API | `/api/v1/{apikey,auth,health,node,policy,preauthkey,user}`、`/api/headscale/v0/{oauth-clients,nodes,policy,tags}` |
+| API 演进计划 | 当前处于 `v1+v0-full` 过渡形态；上游 Headscale 已弃用 `/api/v1` 并计划在 `0.33` 中彻底移除。待 `0.33` 全面使用 `v0` 替换时，panel 也将全量切换到 `/api/headscale/v0`。 |
 | 未使用     | `/api/v2/oauth`、`/api/v2/keys` 写操作、`PATCH /api/v2/tailnet/-/settings`（上游返回 501）                                |
 
 升级 Headscale 均通过 `mise` 执行：
@@ -377,7 +378,7 @@ mise run hs:diff -- <旧版本> <新版本>
 
 # 2) 为新 commit 重新生成并入库 OpenAPI 文档
 mise run hs:vendor-spec -- <新版本>
-# 然后更新 backend/pkg/hsapi/adapted.go 中的 AdaptedHeadscaleCommit
+# 然后更新 backend/pkg/hsapi/spec/BASELINE 中的基线 commit
 ```
 
 `mise run hs:check-drift` 会在适配基线与入库的 OpenAPI 文档不一致时让 CI 失败。
@@ -398,9 +399,8 @@ mise run hs:vendor-spec -- <新版本>
 
 ```bash
 mise trust mise.toml && mise install
-mise run dev:up             # 默认设计：直接运行正式版 Headscale 镜像
-mise run dev:up:source      # 临时模式：按 AdaptedHeadscaleCommit 拉取源码构建本地 Headscale 镜像并启动
-mise run dev:up:host:source # 基础设施在容器内，面板在宿主机通过 `mise run backend:dev` 运行
+mise run dev:up             # 启动完整容器化开发环境（使用 Headscale 正式镜像）
+mise run dev:up:host        # 基础设施在容器内，面板在宿主机通过 `mise run backend:dev` 运行
 mise run dev:verify         # 端到端组网断言
 mise run dev:logs           # 跟踪日志，可传服务名
 mise run dev:down           # 停止，保留数据卷与 dev-data/
@@ -435,9 +435,7 @@ net-b        172.32.0.0/24   client-b (172.32.0.20), target-b (172.32.0.10)
 
 ### Profile
 
-开发环境始终运行适配基线版本。`./shell/dev/up.sh` 在本地没有镜像时会从源码构建，
-因为上游没有为未发布的 0.30 commit 提供镜像（ko 仅按 commit digest 打 tag）；
-构建使用 `shell/tools/build-hs-image.sh` 与 `AdaptedHeadscaleCommit`。
+开发环境默认运行配置的 Headscale 正式版镜像（见 `shell/docker/dev/.env` 中的 `HEADSCALE_IMAGE_RELEASE`）。
 
 ### TLS 证书
 

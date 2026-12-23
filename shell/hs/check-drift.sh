@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# CI gate: ensure the vendored OpenAPI document matches AdaptedHeadscaleCommit.
+# CI gate: ensure the vendored OpenAPI document matches backend/pkg/hsapi/spec/BASELINE.
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

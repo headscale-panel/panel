@@ -90,4 +90,4 @@ extract_routes "${WORK}/new" >"${WORK}/new_routes.txt"
 diff -u "${WORK}/old_routes.txt" "${WORK}/new_routes.txt" || true
 
 echo ""
-log_ok "diff complete; review changes and update AdaptedHeadscaleCommit"
+log_ok "diff complete; review changes and update ${HS_BASELINE_FILE}"

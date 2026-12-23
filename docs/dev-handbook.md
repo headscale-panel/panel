@@ -23,8 +23,7 @@ This guide explains how **`mise`** manages the entire `headscale-panel` workspac
 | **Backend** | `backend:dev`, `backend:build`, `backend:vet`, `backend:tidy` | Run, build, vet, and tidy the Go backend |
 | **Frontend** | `frontend:install`, `frontend:dev`, `frontend:build`, `frontend:check`, `frontend:lint`, `frontend:lint:fix` | Install deps, run Vite dev server, type-check, lint, and build the React SPA |
 | **Aggregate** | `check`, `build`, `build:docker` | Full CI quality gate (`backend:vet` + `frontend:check` + `frontend:lint` + `hs:check-drift`) and full artifact/Docker builds |
-| **Dev Stack (Release Image)** | `dev:up`, `dev:up:host`, `dev:up:fresh` | Standard mode targeting the latest released Headscale image (e.g. `ghcr.io/juanfont/headscale:0.30.0-beta.1`) |
-| **Dev Stack (Source Build)** | `dev:up:source`, `dev:up:host:source`, `dev:up:fresh:source` | **Temporary mode** for unreleased Headscale commits: builds `headscale-panel-dev/headscale:<short-sha>` from `AdaptedHeadscaleCommit` via Docker before starting |
+| **Dev Stack** | `dev:up`, `dev:up:host`, `dev:up:fresh` | Pull and run the released Headscale image (e.g. `ghcr.io/juanfont/headscale:0.30.0-beta.1`) |
 | **Dev Lifecycle** | `dev:verify`, `dev:logs`, `dev:down`, `dev:down:volumes`, `dev:reset` | Verify tailnet isolation/routing, inspect logs, stop, or wipe `dev-data/` + volumes |
 | **Dev Sub-modules** | `dev:check-deps`, `dev:prepare`, `dev:clean-hs-state`, `dev:ensure-hs-image`, `dev:build-panel`, `dev:start`, `dev:bootstrap:{apikey,identities,clients,panel}` | Individual composable steps behind `dev:up*` |
 | **Upstream Headscale** | `hs:diff`, `hs:vendor-spec`, `hs:check-drift`, `hs:build-image` | Track upstream API/config diffs, vendor OpenAPI 3.0.3 specs, enforce baseline alignment, and build local images |
@@ -74,24 +73,17 @@ mise run check
 
 ### Step 4: Start the Dev Tailnet Stack
 
-Choose **Mode A** (default, when a released Headscale `0.30.x` image is published) or **Mode B** (temporary source-build mode while Headscale `0.30.0` is still unreleased):
-
-#### Mode A — Standard Release Image (Containerized Panel)
+#### Mode A — Containerized Panel
 ```bash
 mise run dev:up
 ```
 
-#### Mode B — Temporary Source-Build Mode (Unreleased `0.30.0-dev`)
-```bash
-mise run dev:up:source
-```
+This pulls the released Headscale image, builds the panel container, starts Headscale + InfluxDB + 2 isolated Tailscale clients (`client-a`, `client-b`) + 2 target nginx servers (`target-a`, `target-b`), mints an API key, creates `alice` and `bob`, joins both clients, and initializes the panel admin account (`admin` / `dev-admin-password-1234`).
 
-This builds `headscale-panel-dev/headscale:<commit>`, builds the panel container, starts Headscale + InfluxDB + 2 isolated Tailscale clients (`client-a`, `client-b`) + 2 target nginx servers (`target-a`, `target-b`), mints an API key, creates `alice` and `bob`, joins both clients, and initializes the panel admin account (`admin` / `dev-admin-password-1234`).
-
-#### Mode C — Host Hot-Reload Mode (For Active Frontend/Backend Coding)
+#### Mode B — Host Hot-Reload Mode (For Active Frontend/Backend Coding)
 ```bash
 # 1) Start Headscale, InfluxDB, and Tailscale clients in Docker
-mise run dev:up:host:source   # or `mise run dev:up:host` for release image
+mise run dev:up:host
 
 # 2) In terminal 2: start Go backend
 mise run backend:dev

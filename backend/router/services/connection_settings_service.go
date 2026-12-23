@@ -48,11 +48,9 @@ type ConnectionSettings struct {
 
 // ConnectionState is the live reachability result.
 type ConnectionState struct {
-	State       string `json:"state"`
-	Detail      string `json:"detail"`
-	Commit      string `json:"commit,omitempty"`
-	InBaseline  bool   `json:"in_baseline"`
-	BaselineTip string `json:"baseline_commit,omitempty"`
+	State  string `json:"state"`
+	Detail string `json:"detail"`
+	Commit string `json:"commit,omitempty"`
 }
 
 // connectionPayload is the stored representation.
@@ -62,13 +60,6 @@ type connectionPayload struct {
 	Insecure        bool   `json:"insecure"`
 	TLSSkipVerify   bool   `json:"tls_skip_verify"`
 	TLSCACert       string `json:"tls_ca_cert,omitempty"`
-
-	// LegacyGRPCAddr holds a pre-0.30 gRPC endpoint from an old settings row.
-	//
-	// A gRPC port cannot be converted into an HTTP API address, so this is read
-	// only. Its presence is what lets the panel tell the operator to re-enter
-	// the address instead of silently failing to connect.
-	LegacyGRPCAddr string `json:"grpc_addr,omitempty"`
 }
 
 type connectionServiceSettings struct{}
@@ -153,11 +144,9 @@ func (s *connectionServiceSettings) Test(ctx context.Context, actorUserID uint, 
 
 	result := probeConnection(ctx, apiAddr, apiKey, in.Insecure, in.TLSSkipVerify, in.TLSCACert)
 	return &ConnectionState{
-		State:       string(result.State),
-		Detail:      result.Detail,
-		Commit:      result.Commit,
-		InBaseline:  result.Baseline == hsapi.BaselineMatch,
-		BaselineTip: hsapi.AdaptedHeadscaleCommit,
+		State:  string(result.State),
+		Detail: result.Detail,
+		Commit: result.Commit,
 	}, nil
 }
 
@@ -245,11 +234,6 @@ func LoadConnectionFromDB() bool {
 	}
 
 	if strings.TrimSpace(payload.APIAddr) == "" {
-		if payload.LegacyGRPCAddr != "" {
-			log.L.Warn("persisted headscale settings use the removed gRPC endpoint; the API address must be re-entered",
-				zap.String("legacy_grpc_addr", payload.LegacyGRPCAddr))
-			return false
-		}
 		log.L.Warn("persisted headscale settings are missing api_addr")
 		return false
 	}

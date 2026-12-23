@@ -102,7 +102,7 @@ description = "Remove local Headscale DB, keys, and seeded config"
 run = "bash shell/dev/clean-hs-state.sh"
 
 [tasks."dev:ensure-hs-image"]
-description = "Build the adapted Headscale dev image if missing locally"
+description = "Ensure the configured Headscale release image is available locally"
 run = "bash shell/dev/ensure-hs-image.sh"
 
 [tasks."dev:build-panel"]
@@ -156,36 +156,8 @@ run = [
   { task = "dev:bootstrap:panel" },
 ]
 
-[tasks."dev:up:source"]
-description = "Temporary mode: build Headscale from AdaptedHeadscaleCommit source and bring up the full dev stack"
-env = { HS_BUILD_FROM_SOURCE = "1" }
-run = [
-  { task = "dev:check-deps" },
-  { task = "dev:prepare" },
-  { task = "dev:ensure-hs-image" },
-  { task = "dev:build-panel" },
-  { task = "dev:start" },
-  { task = "dev:bootstrap:apikey" },
-  { task = "dev:bootstrap:identities" },
-  { task = "dev:bootstrap:clients" },
-  { task = "dev:bootstrap:panel" },
-]
-
 [tasks."dev:up:host"]
 description = "Bring up dev infrastructure containers (released Headscale image) for running the panel on the host"
-run = [
-  { task = "dev:check-deps" },
-  { task = "dev:prepare" },
-  { task = "dev:ensure-hs-image" },
-  { task = "dev:start:host" },
-  { task = "dev:bootstrap:apikey" },
-  { task = "dev:bootstrap:identities" },
-  { task = "dev:bootstrap:clients" },
-]
-
-[tasks."dev:up:host:source"]
-description = "Temporary mode: build Headscale from source and bring up dev infra for host-mode panel"
-env = { HS_BUILD_FROM_SOURCE = "1" }
 run = [
   { task = "dev:check-deps" },
   { task = "dev:prepare" },
@@ -202,15 +174,6 @@ run = [
   { task = "dev:check-deps" },
   { task = "dev:clean-hs-state" },
   { task = "dev:up" },
-]
-
-[tasks."dev:up:fresh:source"]
-description = "Clear Headscale state and bring up a fresh dev stack built from Headscale source"
-env = { HS_BUILD_FROM_SOURCE = "1" }
-run = [
-  { task = "dev:check-deps" },
-  { task = "dev:clean-hs-state" },
-  { task = "dev:up:source" },
 ]
 
 [tasks."dev:down"]
@@ -240,7 +203,7 @@ description = "Build a Headscale container image from source for a commit or ada
 run = "bash shell/hs/build-image.sh"
 
 [tasks."hs:check-drift"]
-description = "Verify vendored OpenAPI spec matches AdaptedHeadscaleCommit"
+description = "Verify vendored OpenAPI spec matches backend/pkg/hsapi/spec/BASELINE"
 run = "bash shell/hs/check-drift.sh"
 
 [tasks."hs:diff"]

@@ -25,10 +25,9 @@ const (
 
 // ProbeResult reports what a running server supports.
 type ProbeResult struct {
-	State    ConnState      `json:"state"`
-	Detail   string         `json:"detail,omitempty"`
-	Commit   string         `json:"commit,omitempty"`
-	Baseline BaselineStatus `json:"baseline"`
+	State  ConnState `json:"state"`
+	Detail string    `json:"detail,omitempty"`
+	Commit string    `json:"commit,omitempty"`
 	// HasV1API is true when /api/v1/health answered, which only 0.30+ does.
 	HasV1API bool `json:"has_v1_api"`
 	// DBConnectivity mirrors the health endpoint's database check.
@@ -43,13 +42,13 @@ type versionInfo struct {
 	Dirty     bool   `json:"dirty"`
 }
 
-// Probe determines reachability, API capability and baseline alignment.
+// Probe determines reachability and minimum API capability (0.30+).
 //
 // The gate is the presence of /api/v1/health, not the version string: dev builds
 // report an empty or "dev" version, so a version comparison would reject a
 // perfectly usable server.
 func (c *Client) Probe(ctx context.Context) ProbeResult {
-	res := ProbeResult{Baseline: BaselineUnknown}
+	var res ProbeResult
 
 	body, err := c.do(ctx, "probing version", http.MethodGet, "/version", nil, nil)
 	if err != nil {
@@ -72,7 +71,6 @@ func (c *Client) Probe(ctx context.Context) ProbeResult {
 	var v versionInfo
 	if err := json.Unmarshal(body, &v); err == nil {
 		res.Commit = v.Commit
-		res.Baseline = CompareCommit(v.Commit)
 	}
 
 	var health HealthResponseBody

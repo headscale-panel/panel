@@ -167,7 +167,6 @@ export interface PanelConnectionSettings {
   tls_ca_cert: string;
   has_api_key: boolean;
   is_configured: boolean;
-  legacy_grpc_addr: string;
 }
 
 export interface OIDCFormValues {
@@ -570,7 +569,6 @@ export function normalizePanelConnectionSettings(value: unknown): PanelConnectio
     tls_ca_cert: asString(data.tls_ca_cert),
     has_api_key: asBoolean(data.has_api_key),
     is_configured: asBoolean(data.is_configured),
-    legacy_grpc_addr: asString(data.legacy_grpc_addr),
   };
 }
 

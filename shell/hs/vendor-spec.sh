@@ -33,5 +33,5 @@ log_info "generating OpenAPI 3.1 document (commit ${SHORT})"
 )
 
 log_ok "wrote ${OUT_SPEC}"
-echo "    Update AdaptedHeadscaleCommit in ${HS_ADAPTED_FILE} to:"
+echo "    Update ${HS_BASELINE_FILE} to:"
 echo "    ${FULL_SHA}"
