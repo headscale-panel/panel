@@ -66,6 +66,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { useTranslation } from '@/i18n/index';
 import { ACLAction, ThemeMode } from '@/lib/enums';
 import { loadACLPageData } from '@/lib/page-data';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 const { Text, Title } = Typography;
 
@@ -163,6 +165,8 @@ export default function ACL() {
   // The theme context already knows whether it is dark. Observing the <html> class
   // to find out meant a MutationObserver per page and a value that could disagree
   // with whatever antd was rendering.
+  const { user } = useAuthStore();
+  const canUpdatePolicy = hasPermission(user, PermissionCode.ACLPolicyUpdate);
   const { resolvedTheme } = useTheme();
   const isDarkMode = resolvedTheme === ThemeMode.Dark;
 
@@ -364,44 +368,48 @@ export default function ACL() {
             <Tooltip title={t.common.actions.refresh}>
               <Button icon={<ReloadOutlined spin={saving} />} onClick={loadData} disabled={saving} aria-label={t.common.actions.refresh} />
             </Tooltip>
-            <Button
-              onClick={async () => {
-                try {
-                  await aclApi.reload();
-                  message.success(t.acl.syncSuccess);
-                  void loadData();
-                } catch (err: any) {
-                  message.error(err?.message || t.common.errors.operationFailed);
-                }
-              }}
-              disabled={saving}
-            >
-              {t.acl.reloadPolicy || t.common.actions.refresh}
-            </Button>
-            <Button data-tour-id="acl-sync" icon={<DatabaseOutlined />} onClick={handleSyncResources} disabled={saving}>{t.acl.syncResources}</Button>
-            <Button data-tour-id="acl-json" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.jsonEditor}</Button>
-            <Button
-              type="primary"
-              icon={<PlusOutlined />}
-              onClick={() => {
-                setEditingGrant(null);
-                setEditingGrantIndex(-1);
-                setShowGrantDialog(true);
-              }}
-            >
-              {t.acl.addGrant}
-            </Button>
-            <Button
-              icon={<PlusOutlined />}
-              data-tour-id="acl-add-rule"
-              onClick={() => {
-                setEditingRule(null);
-                setEditingIndex(-1);
-                setShowAddDialog(true);
-              }}
-            >
-              {t.acl.addRule}
-            </Button>
+            {canUpdatePolicy && (
+              <>
+                <Button
+                  onClick={async () => {
+                    try {
+                      await aclApi.reload();
+                      message.success(t.acl.syncSuccess);
+                      void loadData();
+                    } catch (err: any) {
+                      message.error(err?.message || t.common.errors.operationFailed);
+                    }
+                  }}
+                  disabled={saving}
+                >
+                  {t.acl.reloadPolicy || t.common.actions.refresh}
+                </Button>
+                <Button data-tour-id="acl-sync" icon={<DatabaseOutlined />} onClick={handleSyncResources} disabled={saving}>{t.acl.syncResources}</Button>
+                <Button data-tour-id="acl-json" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.jsonEditor}</Button>
+                <Button
+                  type="primary"
+                  icon={<PlusOutlined />}
+                  onClick={() => {
+                    setEditingGrant(null);
+                    setEditingGrantIndex(-1);
+                    setShowGrantDialog(true);
+                  }}
+                >
+                  {t.acl.addGrant}
+                </Button>
+                <Button
+                  icon={<PlusOutlined />}
+                  data-tour-id="acl-add-rule"
+                  onClick={() => {
+                    setEditingRule(null);
+                    setEditingIndex(-1);
+                    setShowAddDialog(true);
+                  }}
+                >
+                  {t.acl.addRule}
+                </Button>
+              </>
+            )}
           </Space>
         </div>
 
@@ -468,9 +476,13 @@ export default function ACL() {
                           </Space>
                         </div>
                         <Space size={4}>
-                          <Button type="text" size="small" icon={<EditOutlined />} onClick={() => { setEditingGrant(grant); setEditingGrantIndex(index); setShowGrantDialog(true); }} />
+                          {canUpdatePolicy && (
+                            <Button type="text" size="small" icon={<EditOutlined />} onClick={() => { setEditingGrant(grant); setEditingGrantIndex(index); setShowGrantDialog(true); }} />
+                          )}
                           <Button type="text" size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(grant, null, 2)); message.success(t.acl.ruleCopied); }} />
-                          <Button type="text" size="small" danger icon={<DeleteOutlined />} disabled={saving} onClick={() => handleDeleteGrant(index)} />
+                          {canUpdatePolicy && (
+                            <Button type="text" size="small" danger icon={<DeleteOutlined />} disabled={saving} onClick={() => handleDeleteGrant(index)} />
+                          )}
                         </Space>
                       </div>
                     );
@@ -485,7 +497,9 @@ export default function ACL() {
               <Title level={5} className="mt-0! mb-1!">{t.acl.policyFeaturesTitle}</Title>
               <Text type="secondary" className="text-13px">{t.acl.policyFeaturesDesc}</Text>
             </div>
-            <Button size="small" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.editAdvanced}</Button>
+            {canUpdatePolicy && (
+              <Button size="small" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.editAdvanced}</Button>
+            )}
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {[
@@ -603,18 +617,22 @@ export default function ACL() {
                             </div>
                           </div>
                           <Space size={4} className="flex-shrink-0">
-                            <Tooltip title={t.common.actions.edit}><Button type="text" size="small" icon={<EditOutlined />} onClick={() => handleOpenEditDialog(rule, index)} /></Tooltip>
+                            {canUpdatePolicy && (
+                              <Tooltip title={t.common.actions.edit}><Button type="text" size="small" icon={<EditOutlined />} onClick={() => handleOpenEditDialog(rule, index)} /></Tooltip>
+                            )}
                             <Tooltip title={t.acl.copy}><Button type="text" size="small" icon={<CopyOutlined />} onClick={() => { navigator.clipboard.writeText(JSON.stringify(rule, null, 2)); message.success(t.acl.ruleCopied); }} /></Tooltip>
-                            <Tooltip title={t.common.actions.delete}>
-                              <Popconfirm
-                                title={t.common.actions.delete}
-                                description={t.acl.confirmDeleteRule || 'Are you sure you want to delete this ACL rule?'}
-                                onConfirm={() => handleDeleteRule(index)}
-                                okButtonProps={{ danger: true, loading: saving }}
-                              >
-                                <Button type="text" size="small" danger icon={<DeleteOutlined />} disabled={saving} />
-                              </Popconfirm>
-                            </Tooltip>
+                            {canUpdatePolicy && (
+                              <Tooltip title={t.common.actions.delete}>
+                                <Popconfirm
+                                  title={t.common.actions.delete}
+                                  description={t.acl.confirmDeleteRule || 'Are you sure you want to delete this ACL rule?'}
+                                  onConfirm={() => handleDeleteRule(index)}
+                                  okButtonProps={{ danger: true, loading: saving }}
+                                >
+                                  <Button type="text" size="small" danger icon={<DeleteOutlined />} disabled={saving} />
+                                </Popconfirm>
+                              </Tooltip>
+                            )}
                           </Space>
                         </SortableRuleCard>
                       ))}

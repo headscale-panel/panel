@@ -43,6 +43,8 @@ import {
 import { useCallback, useState } from 'react';
 import { accountApi } from '@/api';
 import { useTranslation } from '@/i18n/index';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 import BindingTransfer from './BindingTransfer';
 
 const { Text } = Typography;
@@ -74,6 +76,9 @@ export default function AccountDetailDrawer({
 }: Props) {
   const t = useTranslation();
   const pa = t.panelAccounts;
+  const { user } = useAuthStore();
+  const canUpdateAccount = hasPermission(user, PermissionCode.AccountUpdate);
+  const canDeleteAccount = hasPermission(user, PermissionCode.AccountDelete);
   const [activeTab, setActiveTab] = useState('basic');
 
   const [editingBasic, setEditingBasic] = useState(false);
@@ -243,9 +248,11 @@ export default function AccountDetailDrawer({
               </Space>
             )
           : (
-              <Button size="small" icon={<EditOutlined />} onClick={() => startEditBasic(account)}>
-                {pa.actions.edit}
-              </Button>
+              canUpdateAccount && (
+                <Button size="small" icon={<EditOutlined />} onClick={() => startEditBasic(account)}>
+                  {pa.actions.edit}
+                </Button>
+              )
             )}
       </div>
 
@@ -334,9 +341,15 @@ export default function AccountDetailDrawer({
               : <Tag>{pa.detail.login.totpDisabled}</Tag>}
         </Descriptions.Item>
         <Descriptions.Item label={pa.detail.login.accountStatus}>
-          <Button size="small" onClick={handleToggleStatus}>
-            {account.status === 'active' ? pa.actions.disable : pa.actions.enable}
-          </Button>
+          {canUpdateAccount
+            ? (
+                <Button size="small" onClick={handleToggleStatus}>
+                  {account.status === 'active' ? pa.actions.disable : pa.actions.enable}
+                </Button>
+              )
+            : account.status === 'active'
+              ? <Tag icon={<CheckCircleOutlined />} color="success">{pa.statusActive}</Tag>
+              : <Tag icon={<CloseCircleOutlined />} color="error">{pa.statusInactive}</Tag>}
         </Descriptions.Item>
       </Descriptions>
 
@@ -354,18 +367,24 @@ export default function AccountDetailDrawer({
                       {identity.email_at_link || identity.subject}
                     </Text>
                   </div>
-                  <Button size="small" danger type="link" onClick={() => handleUnlinkIdentity(identity.id)}>
-                    {pa.actions.delete}
-                  </Button>
+                  {canUpdateAccount && (
+                    <Button size="small" danger type="link" onClick={() => handleUnlinkIdentity(identity.id)}>
+                      {pa.actions.delete}
+                    </Button>
+                  )}
                 </div>
               ))}
             </Space>
           )}
 
-      <Divider />
-      <Button danger icon={<DeleteOutlined />} onClick={handleDelete}>
-        {pa.actions.delete}
-      </Button>
+      {canDeleteAccount && (
+        <>
+          <Divider />
+          <Button danger icon={<DeleteOutlined />} onClick={handleDelete}>
+            {pa.actions.delete}
+          </Button>
+        </>
+      )}
     </div>
   );
 

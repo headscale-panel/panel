@@ -22,6 +22,8 @@ import { Button, message, Space, Table, Tag, Typography } from 'antd';
 import { useState } from 'react';
 import { accountApi, networkIdentityApi } from '@/api';
 import { useTranslation } from '@/i18n/index';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 const { Text } = Typography;
 
@@ -43,6 +45,8 @@ interface Props {
 export default function BindingTransfer({ accountId, bindings, identities, onUpdated }: Props) {
   const t = useTranslation();
   const pa = t.panelAccounts;
+  const { user } = useAuthStore();
+  const canManageBindings = hasPermission(user, PermissionCode.NetworkBindingManage);
   const [busy, setBusy] = useState(false);
 
   const boundIds = new Set(bindings.map((binding) => binding.hs_user_id));
@@ -102,51 +106,55 @@ export default function BindingTransfer({ accountId, bindings, identities, onUpd
                             {pa.detail.binding.primary}
                           </Tag>
                         )
-                      : (
-                          <Button
-                            size="small"
-                            type="link"
-                            icon={<StarOutlined />}
-                            loading={busy}
-                            onClick={() =>
-                              void run(
-                                () =>
-                                  accountApi.setPrimaryBinding({
-                                    id: accountId,
-                                    hsUserId: record.hs_user_id,
-                                  }),
-                                pa.toast.primaryBindingSuccess,
-                              )}
-                          >
-                            {pa.detail.binding.primary}
-                          </Button>
-                        ),
+                      : canManageBindings
+                        ? (
+                            <Button
+                              size="small"
+                              type="link"
+                              icon={<StarOutlined />}
+                              loading={busy}
+                              onClick={() =>
+                                void run(
+                                  () =>
+                                    accountApi.setPrimaryBinding({
+                                      id: accountId,
+                                      hsUserId: record.hs_user_id,
+                                    }),
+                                  pa.toast.primaryBindingSuccess,
+                                )}
+                            >
+                              {pa.detail.binding.primary}
+                            </Button>
+                          )
+                        : null,
                 },
-                {
-                  title: '',
-                  key: 'actions',
-                  width: 90,
-                  render: (_: unknown, record: AccountNetworkBinding) => (
-                    <Button
-                      size="small"
-                      danger
-                      type="link"
-                      loading={busy}
-                      onClick={() =>
-                        void run(
-                          () => networkIdentityApi.unbind({ hsUserId: record.hs_user_id }),
-                          pa.toast.bindingUpdateSuccess,
-                        )}
-                    >
-                      {pa.detail.binding.unbind}
-                    </Button>
-                  ),
-                },
+                ...(canManageBindings
+                  ? [{
+                      title: '',
+                      key: 'actions',
+                      width: 90,
+                      render: (_: unknown, record: AccountNetworkBinding) => (
+                        <Button
+                          size="small"
+                          danger
+                          type="link"
+                          loading={busy}
+                          onClick={() =>
+                            void run(
+                              () => networkIdentityApi.unbind({ hsUserId: record.hs_user_id }),
+                              pa.toast.bindingUpdateSuccess,
+                            )}
+                        >
+                          {pa.detail.binding.unbind}
+                        </Button>
+                      ),
+                    }]
+                  : []),
               ]}
             />
           )}
 
-      {available.length > 0 && (
+      {canManageBindings && available.length > 0 && (
         <Space wrap className="mt-12px">
           {available.map((identity) => (
             <Button

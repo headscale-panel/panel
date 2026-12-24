@@ -43,8 +43,18 @@ export const PermissionCode = {
   NetworkKeyList: 'network:key:list',
   NetworkKeyCreate: 'network:key:create',
   NetworkKeyCreateSelf: 'network:key:create:self',
+  ACLPolicyRead: 'acl:policy:read',
+  ACLPolicyUpdate: 'acl:policy:update',
+  ACLResourceList: 'acl:resource:list',
+  ACLResourceRead: 'acl:resource:read',
+  ACLResourceCreate: 'acl:resource:create',
+  ACLResourceUpdate: 'acl:resource:update',
+  ACLResourceDelete: 'acl:resource:delete',
+  DNSRecordList: 'dns:record:list',
+  DNSRecordManage: 'dns:record:manage',
   AccountList: 'account:list',
   AccountCreate: 'account:create',
+  AccountUpdate: 'account:update',
   AccountDelete: 'account:delete',
   MetricsView: 'metrics:view',
   SystemHealthView: 'system:health:view',
@@ -116,14 +126,7 @@ export function hasAnyPermission(
   user: User | null | undefined,
   permissions: readonly string[],
 ): boolean {
-  if (!user) {
-    return false;
-  }
-  if (isAdmin(user)) {
-    return true;
-  }
-  const codes = getPermissionSet(user);
-  return permissions.some((permission) => codes.has(permission));
+  return permissions.some((permission) => hasPermission(user, permission));
 }
 
 export function canAccessSection(user: User | null | undefined, section: AppSectionKey): boolean {
@@ -131,17 +134,17 @@ export function canAccessSection(user: User | null | undefined, section: AppSect
     case 'dashboard':
       return hasAnyPermission(user, DASHBOARD_PERMISSIONS);
     case 'devices':
-      return !isAdmin(user) && hasAnyPermission(user, SELF_DEVICE_PERMISSIONS);
+      return hasAnyPermission(user, SELF_DEVICE_PERMISSIONS);
     case 'networkIdentities':
       return hasPermission(user, PermissionCode.NetworkIdentityList);
     case 'routes':
       return hasPermission(user, PermissionCode.NetworkRouteList);
     case 'resources':
-      return isAdmin(user);
+      return hasPermission(user, PermissionCode.ACLResourceList);
     case 'acl':
-      return isAdmin(user);
+      return hasPermission(user, PermissionCode.ACLPolicyRead);
     case 'dns':
-      return isAdmin(user);
+      return hasPermission(user, PermissionCode.DNSRecordList);
     case 'metrics':
       return hasAnyPermission(user, METRICS_PERMISSIONS);
     case 'accounts':

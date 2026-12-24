@@ -25,6 +25,8 @@ import DashboardLayout from '@/components/DashboardLayout';
 import PageHeaderStatCards from '@/components/PageHeaderStatCards';
 import ResourceModal from '@/components/resources/ResourceModal';
 import { useTranslation } from '@/i18n/index';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 const { Title, Text } = Typography;
 
@@ -40,6 +42,10 @@ interface Resource {
 
 export default function Resources() {
   const t = useTranslation();
+  const { user } = useAuthStore();
+  const canCreate = hasPermission(user, PermissionCode.ACLResourceCreate);
+  const canUpdate = hasPermission(user, PermissionCode.ACLResourceUpdate);
+  const canDelete = hasPermission(user, PermissionCode.ACLResourceDelete);
   const { token: themeToken } = theme.useToken();
   const [searchQuery, setSearchQuery] = useState('');
   const [page, setPage] = useState(1);
@@ -125,21 +131,27 @@ export default function Resources() {
       key: 'CreatedAt',
       render: (d: string) => new Date(d).toLocaleString('zh-CN'),
     },
-    {
-      title: t.resources.tableActions,
-      key: 'actions',
-      align: 'right',
-      render: (_: any, record: Resource) => (
-        <Space>
-          <Tooltip title={t.common.actions.edit}>
-            <Button type="text" icon={<EditOutlined />} size="small" onClick={() => handleEdit(record)} />
-          </Tooltip>
-          <Tooltip title={t.common.actions.delete}>
-            <Button type="text" danger icon={<DeleteOutlined />} size="small" onClick={() => handleDelete(record)} />
-          </Tooltip>
-        </Space>
-      ),
-    },
+    ...(canUpdate || canDelete
+      ? [{
+          title: t.resources.tableActions,
+          key: 'actions',
+          align: 'right' as const,
+          render: (_: any, record: Resource) => (
+            <Space>
+              {canUpdate && (
+                <Tooltip title={t.common.actions.edit}>
+                  <Button type="text" icon={<EditOutlined />} size="small" onClick={() => handleEdit(record)} />
+                </Tooltip>
+              )}
+              {canDelete && (
+                <Tooltip title={t.common.actions.delete}>
+                  <Button type="text" danger icon={<DeleteOutlined />} size="small" onClick={() => handleDelete(record)} />
+                </Tooltip>
+              )}
+            </Space>
+          ),
+        }]
+      : []),
   ];
 
   return (
@@ -153,7 +165,9 @@ export default function Resources() {
           </div>
           <Space>
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh} loading={loading}>{t.common.actions.refresh}</Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={openCreateDialog} data-tour-id="resources-create">{t.resources.addResource}</Button>
+            {canCreate && (
+              <Button type="primary" icon={<PlusOutlined />} onClick={openCreateDialog} data-tour-id="resources-create">{t.resources.addResource}</Button>
+            )}
           </Space>
         </div>
 

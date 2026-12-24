@@ -26,6 +26,8 @@ import { routeApi } from '@/api';
 import DashboardLayout from '@/components/DashboardLayout';
 import PageHeaderStatCards from '@/components/PageHeaderStatCards';
 import { useTranslation } from '@/i18n/index';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 const { Title, Text } = Typography;
 
@@ -36,6 +38,8 @@ function isExitNode(destination: string) {
 export default function Routes() {
   const t = useTranslation();
   const search = useSearch();
+  const { user } = useAuthStore();
+  const canUpdateRoute = hasPermission(user, PermissionCode.NetworkRouteUpdate);
   const { token: themeToken } = theme.useToken();
   const [searchQuery, setSearchQuery] = useState(() => {
     const params = new URLSearchParams(search);
@@ -143,7 +147,7 @@ export default function Routes() {
       key: 'actions',
       align: 'right',
       render: (_: any, route: Route) => (
-        <Switch checked={route.enabled} onChange={() => handleToggle(route)} size="small" />
+        <Switch checked={route.enabled} disabled={!canUpdateRoute} onChange={() => handleToggle(route)} size="small" />
       ),
     },
   ];

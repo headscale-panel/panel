@@ -174,10 +174,10 @@ function AppRoutes() {
         <ProtectedRoute requiredPermissions={[PermissionCode.NetworkRouteList]}><Routes /></ProtectedRoute>
       </Route>
       <Route path="/resources">
-        <ProtectedRoute requireAdmin><Resources /></ProtectedRoute>
+        <ProtectedRoute requiredPermissions={[PermissionCode.ACLResourceList]}><Resources /></ProtectedRoute>
       </Route>
       <Route path="/acl">
-        <ProtectedRoute requireAdmin><ACL /></ProtectedRoute>
+        <ProtectedRoute requiredPermissions={[PermissionCode.ACLPolicyRead]}><ACL /></ProtectedRoute>
       </Route>
       <Route path="/metrics">
         <ProtectedRoute requiredPermissions={[...METRICS_PERMISSIONS]}><Metrics /></ProtectedRoute>
@@ -186,7 +186,7 @@ function AppRoutes() {
         <ProtectedRoute requireAdmin><Settings /></ProtectedRoute>
       </Route>
       <Route path="/dns">
-        <ProtectedRoute requireAdmin><DNS /></ProtectedRoute>
+        <ProtectedRoute requiredPermissions={[PermissionCode.DNSRecordList]}><DNS /></ProtectedRoute>
       </Route>
       <Route path="/accounts">
         <ProtectedRoute requiredPermissions={[PermissionCode.AccountList]}><Accounts /></ProtectedRoute>

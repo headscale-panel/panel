@@ -26,11 +26,15 @@ import DashboardLayout from '@/components/DashboardLayout';
 import RecordModal from '@/components/dns/RecordModal';
 import PageHeaderStatCards from '@/components/PageHeaderStatCards';
 import { useTranslation } from '@/i18n/index';
+import { hasPermission, PermissionCode } from '@/lib/permissions';
+import { useAuthStore } from '@/lib/store';
 
 const { Title, Text } = Typography;
 
 export default function DNS() {
   const t = useTranslation();
+  const { user } = useAuthStore();
+  const canManageDNS = hasPermission(user, PermissionCode.DNSRecordManage);
   theme.useToken();
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -164,18 +168,20 @@ export default function DNS() {
     },
     { title: t.dns.tableIp, dataIndex: 'value', key: 'value', render: (v: string) => <Text className="mono-text">{v}</Text> },
     { title: t.dns.tableComment, dataIndex: 'comment', key: 'comment', render: (v: string) => <Text type="secondary">{v || '-'}</Text> },
-    {
-      title: t.dns.tableActions,
-      key: 'actions',
-      width: 100,
-      align: 'right',
-      render: (_: any, record: DNSRecord) => (
-        <Space>
-          <Button type="text" icon={<EditOutlined />} size="small" onClick={() => handleEdit(record)} />
-          <Button type="text" danger icon={<DeleteOutlined />} size="small" onClick={() => handleDelete(record)} />
-        </Space>
-      ),
-    },
+    ...(canManageDNS
+      ? [{
+          title: t.dns.tableActions,
+          key: 'actions',
+          width: 100,
+          align: 'right' as const,
+          render: (_: any, record: DNSRecord) => (
+            <Space>
+              <Button type="text" icon={<EditOutlined />} size="small" onClick={() => handleEdit(record)} />
+              <Button type="text" danger icon={<DeleteOutlined />} size="small" onClick={() => handleDelete(record)} />
+            </Space>
+          ),
+        }]
+      : []),
   ];
 
   return (
@@ -191,10 +197,16 @@ export default function DNS() {
             <Text type="secondary">{t.dns.description}</Text>
           </div>
           <Space wrap className="header-actions-wrap">
-            <Button icon={<UploadOutlined />} onClick={() => handleImportFromFile(false)} loading={importing}>{importing ? t.dns.importing : t.dns.importFromFile}</Button>
+            {canManageDNS && (
+              <Button icon={<UploadOutlined />} onClick={() => handleImportFromFile(false)} loading={importing}>{importing ? t.dns.importing : t.dns.importFromFile}</Button>
+            )}
             <Button icon={<DownloadOutlined />} onClick={handleExportJson}>{t.dns.exportJson}</Button>
-            <Button data-tour-id="dns-apply" icon={<SaveOutlined />} onClick={handleApply}>{t.dns.applyConfig}</Button>
-            <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate} data-tour-id="dns-add-record">{t.dns.addRecord}</Button>
+            {canManageDNS && (
+              <>
+                <Button data-tour-id="dns-apply" icon={<SaveOutlined />} onClick={handleApply}>{t.dns.applyConfig}</Button>
+                <Button type="primary" icon={<PlusOutlined />} onClick={handleCreate} data-tour-id="dns-add-record">{t.dns.addRecord}</Button>
+              </>
+            )}
           </Space>
         </div>
 
