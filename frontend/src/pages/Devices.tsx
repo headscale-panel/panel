@@ -113,7 +113,8 @@ export default function Devices() {
     || hasPermission(user, PermissionCode.NetworkKeyCreateSelf);
   const canRegisterNode = hasPermission(user, PermissionCode.NetworkDeviceCreate)
     || hasPermission(user, PermissionCode.NetworkDeviceCreateSelf);
-  const canRenameDevice = hasPermission(user, PermissionCode.NetworkDeviceUpdate)
+  const canManageDeviceGlobal = hasPermission(user, PermissionCode.NetworkDeviceUpdate);
+  const canRenameDevice = canManageDeviceGlobal
     || hasPermission(user, PermissionCode.NetworkDeviceUpdateSelf);
   const canManageTags = hasPermission(user, PermissionCode.NetworkDeviceTags);
   const canDeleteDevice = hasPermission(user, PermissionCode.NetworkDeviceDelete)
@@ -291,9 +292,9 @@ export default function Devices() {
 
   const handleBackfillIPs = () => {
     Modal.confirm({
-      title: 'Backfill Node IPs',
-      content: 'Assign missing IPv4/IPv6 addresses to existing nodes based on current Headscale prefixes?',
-      okText: 'Confirm Backfill',
+      title: t.devices.backfillConfirmTitle,
+      content: t.devices.backfillConfirmContent,
+      okText: t.devices.backfillConfirmOk,
       onOk: async () => {
         setBackfillLoading(true);
         try {
@@ -301,12 +302,12 @@ export default function Devices() {
           const changes = res?.changes ?? [];
           message.success(
             changes.length > 0
-              ? `Backfilled ${changes.length} change(s)`
-              : 'All nodes already have valid IPs',
+              ? t.devices.backfillSuccessCount.replace('{count}', String(changes.length))
+              : t.devices.backfillNoChanges,
           );
           refresh();
         } catch (error: any) {
-          message.error(error?.message || 'Failed to backfill node IPs');
+          message.error(error?.message || t.devices.backfillFailed);
         } finally {
           setBackfillLoading(false);
         }
@@ -317,31 +318,31 @@ export default function Devices() {
   const handleAuthAction = async (action: 'approve' | 'reject' | 'register') => {
     const authId = authIdInput.trim();
     if (!authId) {
-      message.error('Please enter an Auth ID');
+      message.error(t.devices.authIdRequired);
       return;
     }
     setAuthSubmitting(true);
     try {
       if (action === 'approve') {
         await deviceApi.approveAuth({ auth_id: authId });
-        message.success('Auth session approved');
+        message.success(t.devices.authApproved);
       } else if (action === 'reject') {
         await deviceApi.rejectAuth({ auth_id: authId });
-        message.success('Auth session rejected');
+        message.success(t.devices.authRejected);
       } else {
         const targetUser = authUserInput ?? ownerId;
         if (!targetUser) {
-          message.error('Please select or enter a user ID');
+          message.error(t.devices.authUserRequired);
           return;
         }
         await deviceApi.registerAuth({ auth_id: authId, hs_user_id: targetUser });
-        message.success('Node registered via auth session');
+        message.success(t.devices.authRegistered);
       }
       setAuthModalOpen(false);
       setAuthIdInput('');
       refresh();
     } catch (error: any) {
-      message.error(error?.message || 'Auth action failed');
+      message.error(error?.message || t.devices.authActionFailed);
     } finally {
       setAuthSubmitting(false);
     }
@@ -378,14 +379,14 @@ export default function Devices() {
             <Button icon={<ReloadOutlined spin={loading} />} onClick={refresh} loading={loading}>
               {t.common.actions.refresh}
             </Button>
-            {canRegisterNode && (
+            {canManageDeviceGlobal && (
               <Button onClick={() => setAuthModalOpen(true)}>
-                Auth Session
+                {t.devices.authSessionBtn}
               </Button>
             )}
-            {canRegisterNode && (
+            {canManageDeviceGlobal && (
               <Button onClick={handleBackfillIPs} loading={backfillLoading}>
-                Backfill IPs
+                {t.devices.backfillIpsBtn}
               </Button>
             )}
             {(canCreatePreAuthKey || canRegisterNode) && (
@@ -537,82 +538,86 @@ export default function Devices() {
                           </div>
                         </div>
                         <Space size={6} style={{ marginLeft: 'auto' }}>
-                          <Tooltip title="Approve Device">
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<CheckCircleOutlined />}
-                              onClick={async () => {
-                                await deviceApi.setApproval(device.id, true);
-                                message.success('Device approved');
-                                refresh();
-                              }}
-                              disabled={!canRenameDevice}
-                            />
-                          </Tooltip>
-                          <Tooltip title="Unapprove Device">
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<StopOutlined />}
-                              onClick={async () => {
-                                await deviceApi.setApproval(device.id, false);
-                                message.success('Device unapproved');
-                                refresh();
-                              }}
-                              disabled={!canRenameDevice}
-                            />
-                          </Tooltip>
-                          <Tooltip title="Request Client Update">
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<CloudUploadOutlined />}
-                              onClick={() => {
-                                Modal.confirm({
-                                  title: 'Request Client Update',
-                                  content: `Send a client update request to "${device.given_name || device.name}"?`,
-                                  onOk: async () => {
-                                    try {
-                                      await deviceApi.updateClient(device.id);
-                                      message.success('Client update requested');
-                                    } catch (err: any) {
-                                      message.error(err?.message || t.common.errors.operationFailed);
-                                    }
-                                  },
-                                });
-                              }}
-                              disabled={!canRenameDevice}
-                            />
-                          </Tooltip>
-                          <Tooltip title={t.devices.editTags}>
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<TagOutlined />}
-                              onClick={() => openTagDialog(device)}
-                              disabled={!canManageTags}
-                            />
-                          </Tooltip>
-                          <Tooltip title={t.devices.renameDialogTitle}>
-                            <Button
-                              type="text"
-                              size="small"
-                              icon={<EditOutlined />}
-                              onClick={() => openRenameDeviceDialog(device)}
-                              disabled={!canRenameDevice}
-                            />
-                          </Tooltip>
-                          <Tooltip title={t.common.actions.delete}>
-                            <Button
-                              type="text"
-                              size="small"
-                              danger
-                              icon={<DeleteOutlined />}
-                              onClick={() => handleDeleteDevice(device)}
-                              disabled={!canDeleteDevice}
-                            />
-                          </Tooltip>
+                          {canManageDeviceGlobal && (
+                            <>
+                              <Tooltip title={t.devices.approveDevice}>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<CheckCircleOutlined />}
+                                  onClick={async () => {
+                                    await deviceApi.setApproval(device.id, true);
+                                    message.success(t.devices.deviceApproved);
+                                    refresh();
+                                  }}
+                                />
+                              </Tooltip>
+                              <Tooltip title={t.devices.unapproveDevice}>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<StopOutlined />}
+                                  onClick={async () => {
+                                    await deviceApi.setApproval(device.id, false);
+                                    message.success(t.devices.deviceUnapproved);
+                                    refresh();
+                                  }}
+                                />
+                              </Tooltip>
+                              <Tooltip title={t.devices.requestClientUpdate}>
+                                <Button
+                                  type="text"
+                                  size="small"
+                                  icon={<CloudUploadOutlined />}
+                                  onClick={() => {
+                                    Modal.confirm({
+                                      title: t.devices.requestClientUpdate,
+                                      content: t.devices.requestClientUpdateConfirm.replace('{name}', device.given_name || device.name),
+                                      onOk: async () => {
+                                        try {
+                                          await deviceApi.updateClient(device.id);
+                                          message.success(t.devices.clientUpdateRequested);
+                                        } catch (err: any) {
+                                          message.error(err?.message || t.common.errors.operationFailed);
+                                        }
+                                      },
+                                    });
+                                  }}
+                                />
+                              </Tooltip>
+                            </>
+                          )}
+                          {canManageTags && (
+                            <Tooltip title={t.devices.editTags}>
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<TagOutlined />}
+                                onClick={() => openTagDialog(device)}
+                              />
+                            </Tooltip>
+                          )}
+                          {canRenameDevice && (
+                            <Tooltip title={t.devices.renameDialogTitle}>
+                              <Button
+                                type="text"
+                                size="small"
+                                icon={<EditOutlined />}
+                                onClick={() => openRenameDeviceDialog(device)}
+                              />
+                            </Tooltip>
+                          )}
+                          {canDeleteDevice && (
+                            <Tooltip title={t.common.actions.delete}>
+                              <Button
+                                type="text"
+                                size="small"
+                                danger
+                                icon={<DeleteOutlined />}
+                                onClick={() => handleDeleteDevice(device)}
+                              />
+                            </Tooltip>
+                          )}
                         </Space>
                       </div>
                     ))}
@@ -649,7 +654,7 @@ export default function Devices() {
         />
 
         <Modal
-          title="Headscale Auth Session (Approve / Reject / Register)"
+          title={t.devices.authSessionTitle}
           open={authModalOpen}
           onCancel={() => setAuthModalOpen(false)}
           footer={[
@@ -657,25 +662,25 @@ export default function Devices() {
               {t.common.actions.cancel}
             </Button>,
             <Button key="reject" danger loading={authSubmitting} onClick={() => handleAuthAction('reject')}>
-              Reject
+              {t.devices.authReject}
             </Button>,
             <Button key="approve" loading={authSubmitting} onClick={() => handleAuthAction('approve')}>
-              Approve
+              {t.devices.authApprove}
             </Button>,
             <Button key="register" type="primary" loading={authSubmitting} onClick={() => handleAuthAction('register')}>
-              Register
+              {t.devices.authRegister}
             </Button>,
           ]}
         >
           <div className="flex flex-col gap-3">
             <Input
-              placeholder="Auth ID (from interactive login or SSH check)"
+              placeholder={t.devices.authIdPlaceholder}
               value={authIdInput}
               onChange={(e) => setAuthIdInput(e.target.value)}
             />
             <Input
               type="number"
-              placeholder={`Headscale User ID for Register (default: ${ownerId || 1})`}
+              placeholder={t.devices.authUserPlaceholder.replace('{id}', String(ownerId || 1))}
               value={authUserInput ?? ''}
               onChange={(e) => setAuthUserInput(e.target.value ? Number(e.target.value) : undefined)}
             />

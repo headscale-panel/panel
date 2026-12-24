@@ -3,6 +3,7 @@ import { CopyOutlined, DeleteOutlined, PlusOutlined, ReloadOutlined } from '@ant
 import { Alert, Button, Input, Modal, Popconfirm, Select, Space, Table, Tag, Typography } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 import { hsOAuthClientsApi } from '@/api/panel-settings';
+import { useTranslation } from '@/i18n/index';
 
 const { Text } = Typography;
 
@@ -35,6 +36,8 @@ interface Props {
 }
 
 export function HeadscaleOAuthClientsPanel({ message }: Props) {
+  const t = useTranslation();
+  const oc = t.settingsExtra.oauthClients;
   const [items, setItems] = useState<HeadscaleOAuthClient[]>([]);
   const [loading, setLoading] = useState(false);
   const [createOpen, setCreateOpen] = useState(false);
@@ -50,11 +53,11 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
       const res = await hsOAuthClientsApi.list();
       setItems(res?.items ?? []);
     } catch (err: any) {
-      message.error(err?.message || 'Failed to load OAuth clients');
+      message.error(err?.message || oc.loadFailed);
     } finally {
       setLoading(false);
     }
-  }, [message]);
+  }, [message, oc.loadFailed]);
 
   useEffect(() => {
     void load();
@@ -62,7 +65,7 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
 
   const handleCreate = async () => {
     if (scopes.length === 0) {
-      message.error('Select at least one scope');
+      message.error(oc.scopeRequired);
       return;
     }
     setCreating(true);
@@ -73,10 +76,10 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
         tags: tags.length > 0 ? tags : undefined,
       });
       setMintedSecret(res?.key ?? '');
-      message.success('OAuth client created');
+      message.success(oc.createSuccess);
       void load();
     } catch (err: any) {
-      message.error(err?.message || 'Failed to create OAuth client');
+      message.error(err?.message || oc.createFailed);
     } finally {
       setCreating(false);
     }
@@ -85,10 +88,10 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
   const handleDelete = async (id: string) => {
     try {
       await hsOAuthClientsApi.delete(id);
-      message.success('OAuth client revoked');
+      message.success(oc.revokeSuccess);
       void load();
     } catch (err: any) {
-      message.error(err?.message || 'Failed to revoke OAuth client');
+      message.error(err?.message || oc.revokeFailed);
     }
   };
 
@@ -96,13 +99,15 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
     <div className="flex flex-col gap-4">
       <div className="flex justify-between items-center flex-wrap gap-2">
         <Text type="secondary">
-          Manage Headscale v0.30 OAuth clients (
+          {oc.subtitle}
+          {' '}
+          (
           <code>/api/headscale/v0/oauth-clients</code>
-          ).
+          )
         </Text>
         <Space>
           <Button icon={<ReloadOutlined spin={loading} />} onClick={load} loading={loading}>
-            Refresh
+            {t.common.actions.refresh}
           </Button>
           <Button
             type="primary"
@@ -115,7 +120,7 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
               setCreateOpen(true);
             }}
           >
-            Create OAuth Client
+            {oc.createButton}
           </Button>
         </Space>
       </div>
@@ -126,10 +131,10 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
         dataSource={items}
         pagination={false}
         columns={[
-          { title: 'ID', dataIndex: 'id', key: 'id' },
-          { title: 'Description', dataIndex: 'description', key: 'description', render: (v: string) => v || '—' },
+          { title: oc.colId, dataIndex: 'id', key: 'id' },
+          { title: oc.colDescription, dataIndex: 'description', key: 'description', render: (v: string) => v || '—' },
           {
-            title: 'Scopes',
+            title: oc.colScopes,
             dataIndex: 'scopes',
             key: 'scopes',
             render: (list: string[]) => (
@@ -139,25 +144,25 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
             ),
           },
           {
-            title: 'Tags',
+            title: oc.colTags,
             dataIndex: 'tags',
             key: 'tags',
             render: (list: string[]) => (list?.length ? list.map((tg) => <Tag key={tg}>{tg}</Tag>) : '—'),
           },
           {
-            title: 'State',
+            title: oc.colState,
             dataIndex: 'state',
             key: 'state',
             render: (v: string) => <Tag color={v === 'valid' ? 'green' : 'red'}>{v}</Tag>,
           },
           {
-            title: 'Actions',
+            title: oc.colActions,
             key: 'actions',
             width: 110,
             render: (_: unknown, record: HeadscaleOAuthClient) => (
-              <Popconfirm title="Revoke this OAuth client?" onConfirm={() => handleDelete(record.id)}>
+              <Popconfirm title={oc.revokeConfirm} onConfirm={() => handleDelete(record.id)}>
                 <Button size="small" danger icon={<DeleteOutlined />}>
-                  Revoke
+                  {oc.revokeButton}
                 </Button>
               </Popconfirm>
             ),
@@ -166,22 +171,22 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
       />
 
       <Modal
-        title="Create Headscale OAuth Client"
+        title={oc.modalTitle}
         open={createOpen}
         onCancel={() => setCreateOpen(false)}
         footer={
           mintedSecret
             ? [
                 <Button key="close" type="primary" onClick={() => setCreateOpen(false)}>
-                  Done
+                  {oc.doneButton}
                 </Button>,
               ]
             : [
                 <Button key="cancel" onClick={() => setCreateOpen(false)}>
-                  Cancel
+                  {t.common.actions.cancel}
                 </Button>,
                 <Button key="create" type="primary" loading={creating} onClick={handleCreate}>
-                  Create
+                  {t.common.actions.create}
                 </Button>,
               ]
         }
@@ -192,7 +197,7 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
                 <Alert
                   type="success"
                   showIcon
-                  message="Copy this client secret now — Headscale will not show it again."
+                  message={oc.copyHint}
                 />
                 <Input.Search
                   readOnly
@@ -200,7 +205,7 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
                   enterButton={<CopyOutlined />}
                   onSearch={async () => {
                     await navigator.clipboard.writeText(mintedSecret);
-                    message.success('Copied client secret');
+                    message.success(oc.copiedToast);
                   }}
                 />
               </div>
@@ -208,16 +213,16 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
           : (
               <div className="flex flex-col gap-3">
                 <div>
-                  <Text>Description (max 50 chars):</Text>
+                  <Text>{oc.descriptionLabel}</Text>
                   <Input
                     maxLength={50}
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
-                    placeholder="CI / Terraform client"
+                    placeholder={oc.descriptionPlaceholder}
                   />
                 </div>
                 <div>
-                  <Text>Scopes:</Text>
+                  <Text>{oc.scopesLabel}</Text>
                   <Select
                     mode="multiple"
                     className="w-full"
@@ -227,7 +232,7 @@ export function HeadscaleOAuthClientsPanel({ message }: Props) {
                   />
                 </div>
                 <div>
-                  <Text>ACL Tags (required for devices:core / auth_keys):</Text>
+                  <Text>{oc.tagsLabel}</Text>
                   <Select
                     mode="tags"
                     className="w-full"

@@ -326,23 +326,33 @@ func (s *Service) BootstrapRoles() error {
 	})
 }
 
-// newMemberRole creates the fallback role and grants dashboard access, which is
-// the minimum an account needs to land on a usable page after signing in.
+// newMemberRole creates the fallback role and grants dashboard plus self-service
+// device management access under the account's own bound identities.
 func newMemberRole(tx *gorm.DB) (*Role, error) {
 	member := Role{Name: constants.MemberRoleName}
 	if err := tx.Where(Role{Name: constants.MemberRoleName}).
-		Attrs(Role{Description: "Read-only access to the dashboard", IsSystemAdmin: false}).
+		Attrs(Role{Description: "Access to the dashboard and self-service device management", IsSystemAdmin: false}).
 		FirstOrCreate(&member).Error; err != nil {
 		return nil, err
 	}
 
-	var perm Permission
-	if err := tx.Where(Permission{Code: constants.PermDashboardView}).First(&perm).Error; err != nil {
-		return nil, err
-	}
-	link := RolePermission{RoleID: member.ID, PermissionID: perm.ID}
-	if err := tx.Where(link).FirstOrCreate(&link).Error; err != nil {
-		return nil, err
+	for _, code := range []string{
+		constants.PermDashboardView,
+		constants.PermNetworkDeviceListSelf,
+		constants.PermNetworkDeviceCreateSelf,
+		constants.PermNetworkDeviceUpdateSelf,
+		constants.PermNetworkDeviceDeleteSelf,
+		constants.PermNetworkDeviceEnrollSelf,
+		constants.PermNetworkKeyCreateSelf,
+	} {
+		var perm Permission
+		if err := tx.Where(Permission{Code: code}).First(&perm).Error; err != nil {
+			return nil, err
+		}
+		link := RolePermission{RoleID: member.ID, PermissionID: perm.ID}
+		if err := tx.Where(link).FirstOrCreate(&link).Error; err != nil {
+			return nil, err
+		}
 	}
 	return &member, nil
 }

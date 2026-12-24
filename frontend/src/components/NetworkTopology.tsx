@@ -34,7 +34,6 @@ import {
 } from '@ant-design/icons';
 import {
   CanvasEvent,
-  ComboEvent,
   ExtensionCategory,
   getExtension,
   Graph,
@@ -42,7 +41,7 @@ import {
   NodeEvent,
   register,
 } from '@antv/g6';
-import { Button, Card, Drawer, Empty, Input, message, Tag, theme, Tooltip, Typography } from 'antd';
+import { Button, Card, Drawer, Input, message, Tag, theme, Tooltip, Typography } from 'antd';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useTranslation } from '@/i18n/index';
 import {
@@ -87,10 +86,7 @@ function nodeStyle(datum: NodeData, colors: TopologyTheme) {
     size: isServer ? 60 : isIdentity ? 38 : 42,
     fill: isServer || isIdentity ? accent : isOnline ? colors.surface : colors.surfaceMuted,
     stroke: isOnline || isServer ? accent : colors.border,
-    lineWidth: isServer ? 2.5 : 2,
-    shadowColor: colors.isDark ? 'rgba(0,0,0,0.42)' : 'rgba(15,23,42,0.12)',
-    shadowBlur: isServer ? 18 : 8,
-    shadowOffsetY: 3,
+    lineWidth: isServer ? 2 : 1.5,
     label: false,
     icon: false,
     badge: false,
@@ -112,10 +108,15 @@ function nodeStyle(datum: NodeData, colors: TopologyTheme) {
 
 function comboStyle() {
   return {
+    visibility: 'hidden' as const,
+    pointerEvents: 'none' as const,
     padding: [24, 24, 36, 24],
+    fill: 'transparent',
+    stroke: 'transparent',
     fillOpacity: 0,
     strokeOpacity: 0,
     lineWidth: 0,
+    halo: false,
     label: false,
     collapsedMarker: false,
   };
@@ -223,36 +224,31 @@ function createGraphOptions(
       style: (datum) => nodeStyle(datum, colorsRef.current),
       state: {
         active: {
-          lineWidth: 2.8,
-          shadowColor: colorsRef.current.isDark ? 'rgba(96,165,250,0.48)' : 'rgba(22,119,255,0.32)',
-          shadowBlur: 18,
+          lineWidth: 2,
         },
         selected: {
-          lineWidth: 3,
-          stroke: '#22c55e',
-          shadowColor: 'rgba(34,197,94,0.5)',
-          shadowBlur: 22,
-        },
-        related: {
           lineWidth: 2.5,
           stroke: '#22c55e',
-          shadowColor: 'rgba(34,197,94,0.3)',
-          shadowBlur: 14,
+        },
+        related: {
+          lineWidth: 2,
+          stroke: '#22c55e',
         },
         inactive: { opacity: 0.26 },
       },
       animation: {
-        update: [{ fields: ['x', 'y', 'opacity', 'lineWidth'], duration: 280 }],
+        update: [{ fields: ['x', 'y', 'opacity', 'lineWidth'], duration: 220 }],
       },
     },
     combo: {
       type: 'rect',
       style: () => comboStyle(),
       state: {
-        selected: { fillOpacity: 0, strokeOpacity: 0, lineWidth: 0 },
-        inactive: { fillOpacity: 0, strokeOpacity: 0, lineWidth: 0 },
+        selected: { visibility: 'hidden', fillOpacity: 0, strokeOpacity: 0, lineWidth: 0, halo: false },
+        active: { visibility: 'hidden', fillOpacity: 0, strokeOpacity: 0, lineWidth: 0, halo: false },
+        inactive: { visibility: 'hidden', fillOpacity: 0, strokeOpacity: 0, lineWidth: 0, halo: false },
       },
-      animation: { update: [{ fields: ['x', 'y', 'width', 'height'], duration: 320 }] },
+      animation: false,
     },
     edge: {
       type: 'line',
@@ -265,10 +261,8 @@ function createGraphOptions(
       state: {
         related: {
           stroke: '#22c55e',
-          lineWidth: 2.6,
+          lineWidth: 2.2,
           opacity: 0.95,
-          shadowColor: 'rgba(34,197,94,0.38)',
-          shadowBlur: 8,
         },
         inactive: { opacity: 0.06 },
       },
@@ -347,10 +341,8 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
     [topologyData, alwaysVisible],
   );
 
-  const dynamicHeight = useMemo(() => {
-    const count = topologyData?.devices.length || 0;
-    return Math.min(900, Math.max(560, 520 + Math.ceil(count / 12) * 70));
-  }, [topologyData]);
+  const appliedDetailLevelRef = useRef(-1);
+  const lastZoomPercentRef = useRef(100);
 
   useEffect(() => {
     const container = containerRef.current;
@@ -380,19 +372,10 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
     };
 
     graph.on(NodeEvent.CLICK, selectNode);
-    graph.on(ComboEvent.CLICK, (event) => {
-      const comboId = String((event as IElementEvent).target.id);
-      if (comboId.startsWith('identity:')) {
-        setSelectedDevice(null);
-        const identityId = comboId.slice('identity:'.length);
-        setSelectedIdentityId((prev) => (prev === identityId ? null : identityId));
-      }
-    });
     graph.on(CanvasEvent.CLICK, clearSelection);
 
     // Detail level follows the viewport scale. It is applied as a node-data update
     // rather than by re-rendering custom shapes, so G6 can diff it.
-    let appliedLevel = -1;
     let disposed = false;
     const applyDetailLevel = (event: IEvent) => {
       const payload = event as { data?: { zoom?: number } };
@@ -406,25 +389,43 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
           return;
         }
       }
-      setZoomPercent(Math.round(zoom * 100));
+      const nextPercent = Math.round(zoom * 100);
+      if (nextPercent !== lastZoomPercentRef.current) {
+        lastZoomPercentRef.current = nextPercent;
+        setZoomPercent(nextPercent);
+      }
       const level = detailLevelForZoom(zoom);
-      if (level === appliedLevel)
+      if (level === appliedDetailLevelRef.current)
         return;
-      appliedLevel = level;
+      appliedDetailLevelRef.current = level;
       graph.updateNodeData(
         graph.getNodeData().map((node) => ({ id: node.id, data: { detailLevel: level } })),
       );
       graph.draw().catch((error) => console.error('Failed to apply detail level', error));
     };
     graph.on(GraphEvent.AFTER_TRANSFORM, applyDetailLevel);
-    graph.on(GraphEvent.AFTER_DRAW, () => { appliedLevel = -1; });
+
+    const resizeObserver = new ResizeObserver((entries) => {
+      if (disposed || graph.destroyed)
+        return;
+      const entry = entries[0];
+      if (!entry)
+        return;
+      const width = Math.floor(entry.contentRect.width);
+      const height = Math.floor(entry.contentRect.height);
+      if (width > 0 && height > 0)
+        graph.resize(width, height);
+    });
+    resizeObserver.observe(container);
 
     return () => {
       disposed = true;
+      resizeObserver.disconnect();
       graph.off(GraphEvent.AFTER_TRANSFORM, applyDetailLevel);
       graph.destroy();
       graphRef.current = undefined;
       previousStructureRef.current = '';
+      appliedDetailLevelRef.current = -1;
     };
   }, []);
 
@@ -437,6 +438,7 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
 
     const update = async () => {
       if (signature !== previousStructureRef.current) {
+        appliedDetailLevelRef.current = -1;
         graph.setData(graphData);
         await graph.render();
         if (topologyData)
@@ -485,7 +487,6 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
       const elementStates: Record<string, string[]> = {};
       topologyData.devices.forEach((device) => { elementStates[device.id] = []; });
       topologyData.identities.forEach((identity) => {
-        elementStates[`identity:${identity.id}`] = [];
         elementStates[`identity-node:${identity.id}`] = [];
         elementStates[`structure:server:${identity.id}`] = [];
         topologyData.devices
@@ -504,7 +505,6 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
         topologyData.identities.forEach((identity) => {
           const id = `identity-node:${identity.id}`;
           elementStates[id] = highlight.nodeIds.has(id) ? ['related'] : ['inactive'];
-          elementStates[`identity:${identity.id}`] = highlight.nodeIds.has(id) ? ['selected'] : ['inactive'];
         });
         elementStates[topologyData.server.id] = highlight.nodeIds.has(topologyData.server.id) ? ['related'] : ['inactive'];
         Object.keys(elementStates)
@@ -513,7 +513,6 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
       } else if (selectedIdentityId) {
         topologyData.identities.forEach((identity) => {
           const active = identity.id === selectedIdentityId;
-          elementStates[`identity:${identity.id}`] = active ? ['selected'] : ['inactive'];
           elementStates[`identity-node:${identity.id}`] = active ? ['selected'] : ['inactive'];
           elementStates[`structure:server:${identity.id}`] = active ? ['related'] : ['inactive'];
         });
@@ -538,7 +537,6 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
         });
         topologyData.identities.forEach((identity) => {
           const active = matchedIdentities.has(identity.id) || identity.name.toLowerCase().includes(normalizedQuery);
-          elementStates[`identity:${identity.id}`] = active ? ['selected'] : ['inactive'];
           elementStates[`identity-node:${identity.id}`] = active ? ['related'] : ['inactive'];
           elementStates[`structure:server:${identity.id}`] = active ? ['related'] : ['inactive'];
         });
@@ -634,7 +632,7 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
         style={{
           position: 'relative',
           width: '100%',
-          height: dynamicHeight,
+          height: 'clamp(480px, calc(100vh - 380px), 680px)',
           overflow: 'hidden',
           backgroundColor: token.colorBgContainer,
           backgroundImage: isDark
@@ -643,12 +641,6 @@ export default function NetworkTopology({ data, deviceStatuses }: NetworkTopolog
           backgroundSize: '24px 24px',
         }}
       />
-
-      {!topologyData?.devices.length && (
-        <div style={{ position: 'absolute', inset: 0, display: 'grid', placeItems: 'center', pointerEvents: 'none' }}>
-          <Empty description={t.topology.noData} />
-        </div>
-      )}
 
       <div style={{ position: 'absolute', top: 12, left: 12, right: 12, zIndex: 10, display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: 8, pointerEvents: 'none' }}>
         <div style={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap', gap: 4, padding: 5, borderRadius: 8, background: token.colorBgElevated, border: `1px solid ${token.colorBorderSecondary}`, boxShadow: token.boxShadowTertiary, pointerEvents: 'auto' }}>

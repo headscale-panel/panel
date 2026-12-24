@@ -169,7 +169,7 @@ export default function AddDeviceModal({
             disabled: !canCreatePreAuthKey,
             children: (
               <Space direction="vertical" className="w-full" size={16}>
-                <div className="flex justify-between gap-4 flex-wrap">
+                <div className="flex items-center gap-2 flex-wrap">
                   <Tag.CheckableTag checked={reusable} onChange={setReusable}>
                     {t.devices.reusableKey}
                   </Tag.CheckableTag>
@@ -179,7 +179,7 @@ export default function AddDeviceModal({
                 </div>
 
                 <div>
-                  <Text className="text-12px block mb-1">ACL Tags (v0.30, optional, e.g. tag:dev)</Text>
+                  <Text className="text-12px block mb-1">{t.devices.aclTagsLabel}</Text>
                   <Select
                     mode="tags"
                     className="w-full"
@@ -190,7 +190,7 @@ export default function AddDeviceModal({
                   {aclTags.length > 0 && (
                     <div className="flex items-center gap-2 mt-2">
                       <Switch size="small" checked={tagOnly} onChange={setTagOnly} />
-                      <Text type="secondary" className="text-12px">Tag-only key (no user owner)</Text>
+                      <Text type="secondary" className="text-12px">{t.devices.tagOnlyKey}</Text>
                     </div>
                   )}
                 </div>

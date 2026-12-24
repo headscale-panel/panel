@@ -35,6 +35,7 @@ import {
   Spin,
   Switch,
   Table,
+  Tabs,
   Tag,
   Typography,
 } from 'antd';
@@ -261,32 +262,46 @@ export default function HeadscaleConfigPanel({ message }: { message: MessageInst
         />
       )}
 
-      {sections.map(([section, sectionFields]) => (
-        <Card key={section} title={<Text strong className="text-14px">{section}</Text>}>
-          <Space direction="vertical" className="w-full" size={16}>
-            {sectionFields.map((field) => (
-              <ConfigFieldRow
-                key={field.key}
-                field={field}
-                value={field.key in draft ? draft[field.key] : initialValue(field)}
-                disabled={!canWrite || field.owner !== 'managed'}
-                readOnlyTag={t.settings.hsconfig.readOnlyTag}
-                secretPlaceholder={t.settings.hsconfig.secretPlaceholder}
-                onChange={(value) => setValue(field.key, value)}
-              />
-            ))}
-          </Space>
-        </Card>
-      ))}
-
-      {unmodelled.length > 0 && (
-        <Card title={<Text strong className="text-14px">{t.settings.hsconfig.unmodelledTitle}</Text>}>
-          <Space direction="vertical" className="w-full" size={8}>
-            <Text type="secondary" className="text-12px">{t.settings.hsconfig.unmodelledHint}</Text>
-            <Space wrap>
-              {unmodelled.map((key) => <Tag key={key}>{key}</Tag>)}
-            </Space>
-          </Space>
+      {(sections.length > 0 || unmodelled.length > 0) && (
+        <Card>
+          <Tabs
+            size="small"
+            items={[
+              ...sections.map(([section, sectionFields]) => ({
+                key: section,
+                label: section,
+                children: (
+                  <Space direction="vertical" className="w-full pt-2" size={16}>
+                    {sectionFields.map((field) => (
+                      <ConfigFieldRow
+                        key={field.key}
+                        field={field}
+                        value={field.key in draft ? draft[field.key] : initialValue(field)}
+                        disabled={!canWrite || field.owner !== 'managed'}
+                        readOnlyTag={t.settings.hsconfig.readOnlyTag}
+                        secretPlaceholder={t.settings.hsconfig.secretPlaceholder}
+                        onChange={(value) => setValue(field.key, value)}
+                      />
+                    ))}
+                  </Space>
+                ),
+              })),
+              ...(unmodelled.length > 0
+                ? [{
+                    key: '__unmodelled__',
+                    label: t.settings.hsconfig.unmodelledTitle,
+                    children: (
+                      <Space direction="vertical" className="w-full pt-2" size={8}>
+                        <Text type="secondary" className="text-12px">{t.settings.hsconfig.unmodelledHint}</Text>
+                        <Space wrap>
+                          {unmodelled.map((key) => <Tag key={key}>{key}</Tag>)}
+                        </Space>
+                      </Space>
+                    ),
+                  }]
+                : []),
+            ]}
+          />
         </Card>
       )}
 

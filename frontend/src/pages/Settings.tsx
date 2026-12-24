@@ -93,14 +93,6 @@ function SwitchRow({ label, description, checked, onCheckedChange }: {
 
 /* -- Main Component -- */
 
-/** Human-readable explanation for each connection state. */
-const CONN_STATE_HINTS: Record<string, string> = {
-  unreachable: 'The panel could not open a TCP connection. Check the address and any firewall in between.',
-  tls_error: 'The TLS handshake failed. Toggle "skip verification" only for a self-signed test setup, or paste the CA certificate.',
-  unauthorized: 'The API key was rejected. Mint a new one with "headscale apikeys create".',
-  version_mismatch: 'This headscale is older than 0.30 and does not expose the API this panel needs.',
-};
-
 /**
  * Deployment settings.
  *
@@ -236,7 +228,7 @@ export default function Settings() {
     if (!ssoForm)
       return;
     if (ssoForm.enabled && (!ssoForm.issuer?.trim() || !ssoForm.client_id?.trim())) {
-      message.warning('Issuer and Client ID are required');
+      message.warning(t.settingsExtra.panelSso.issuerAndClientRequired);
       return;
     }
     setSavingSso(true);
@@ -367,7 +359,14 @@ export default function Settings() {
                         type="warning"
                         showIcon
                         message={testResult.state}
-                        description={CONN_STATE_HINTS[testResult.state] ?? testResult.detail}
+                        description={(
+                          {
+                            unreachable: t.settingsExtra.connStateHints.unreachable,
+                            tls_error: t.settingsExtra.connStateHints.tlsError,
+                            unauthorized: t.settingsExtra.connStateHints.unauthorized,
+                            version_mismatch: t.settingsExtra.connStateHints.versionMismatch,
+                          }[testResult.state] ?? testResult.detail
+                        )}
                       />
                     )}
                     {testResult?.state === 'ok' && (
@@ -454,7 +453,7 @@ export default function Settings() {
                   {ssoForm && (
                     <>
                       <SwitchRow
-                        label={t.common.status.enabled}
+                        label={t.settingsExtra.panelSso.enableLabel}
                         checked={ssoForm.enabled}
                         onCheckedChange={(v) => setSsoForm({ ...ssoForm, enabled: v })}
                       />
@@ -545,11 +544,11 @@ export default function Settings() {
             /* ── Headscale API Keys ─────────────────────── */
             {
               key: 'apikeys',
-              label: 'API Keys',
+              label: t.settingsExtra.apiKeys.tabLabel,
               children: (
                 <SectionCard
-                  title="Headscale API Keys"
-                  description="Create, expire, and delete Headscale server API keys."
+                  title={t.settingsExtra.apiKeys.title}
+                  description={t.settingsExtra.apiKeys.description}
                 >
                   <HeadscaleAPIKeysPanel message={message} />
                 </SectionCard>
@@ -559,11 +558,11 @@ export default function Settings() {
             /* ── Headscale OAuth Clients ────────────────── */
             {
               key: 'oauth-clients',
-              label: 'OAuth Clients',
+              label: t.settingsExtra.oauthClients.tabLabel,
               children: (
                 <SectionCard
-                  title="Headscale OAuth Clients"
-                  description="Manage Headscale v0.30 OAuth clients and scopes."
+                  title={t.settingsExtra.oauthClients.title}
+                  description={t.settingsExtra.oauthClients.description}
                 >
                   <HeadscaleOAuthClientsPanel message={message} />
                 </SectionCard>

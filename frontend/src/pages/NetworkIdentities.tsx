@@ -271,7 +271,7 @@ export default function NetworkIdentities() {
           : <Text type="secondary">0</Text>,
     },
     {
-      title: '',
+      title: t.networkIdentities.columns.actions,
       key: 'actions',
       width: 200,
       render: (_: unknown, record) => (
@@ -294,9 +294,9 @@ export default function NetworkIdentities() {
               />
             </Tooltip>
           )}
-          {canManageBindings && record.account_id && (
+          {canManageBindings && Boolean(record.account_id) && (
             <Tooltip title={t.networkIdentities.actions.unbind}>
-              <Button size="small" type="link" icon={<TagsOutlined />} onClick={() => void handleUnbind(record)} />
+              <Button size="small" type="link" icon={<LinkOutlined />} onClick={() => void handleUnbind(record)} />
             </Tooltip>
           )}
           {canDeleteIdentities && !record.tagged && (

@@ -232,7 +232,7 @@ export default function DNS() {
               onChange: (p, ps) => { setPage(p); setPageSize(ps); },
               showSizeChanger: true,
               pageSizeOptions: [10, 20, 50, 100],
-              showTotal: (t) => `${t} records`,
+              showTotal: (totalCount) => t.common.pagination.totalRecords.replace('{total}', String(totalCount)),
             }}
             locale={{ emptyText: t.dns.noData }}
           />

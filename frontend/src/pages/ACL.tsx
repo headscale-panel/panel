@@ -429,7 +429,7 @@ export default function ACL() {
         <Card>
           <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
             <div>
-              <Title level={5} className="mb-1!">{t.acl.grantsTitle}</Title>
+              <Title level={5} className="mt-0! mb-1!">{t.acl.grantsTitle}</Title>
               <Text type="secondary" className="text-13px">{t.acl.grantsDesc}</Text>
             </div>
             <Tag color="blue">{t.acl.recommended}</Tag>
@@ -482,30 +482,53 @@ export default function ACL() {
         <Card>
           <div className="flex items-start justify-between flex-wrap gap-4 mb-4">
             <div>
-              <Title level={5} className="mb-1!">{t.acl.policyFeaturesTitle}</Title>
+              <Title level={5} className="mt-0! mb-1!">{t.acl.policyFeaturesTitle}</Title>
               <Text type="secondary" className="text-13px">{t.acl.policyFeaturesDesc}</Text>
             </div>
             <Button size="small" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.editAdvanced}</Button>
           </div>
           <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
             {[
-              { label: t.acl.nodeAttrsFeature, value: policy?.nodeAttrs?.length || 0, color: token.colorPrimary },
-              { label: t.acl.sshFeature, value: policy?.ssh?.length || 0, color: token.colorSuccess },
-              { label: t.acl.sshTestsFeature, value: policy?.sshTests?.length || 0, color: token.colorWarning },
-              { label: t.acl.autoApproversFeature, value: Object.keys(policy?.autoApprovers?.routes || {}).length, color: token.colorInfo },
+              { label: t.acl.nodeAttrsFeature, value: policy?.nodeAttrs?.length || 0 },
+              { label: t.acl.sshFeature, value: policy?.ssh?.length || 0 },
+              { label: t.acl.sshTestsFeature, value: policy?.sshTests?.length || 0 },
+              { label: t.acl.autoApproversFeature, value: Object.keys(policy?.autoApprovers?.routes || {}).length },
             ].map((feature) => (
-              <div key={feature.label} style={{ padding: 14, border: `1px solid ${token.colorBorderSecondary}`, borderRadius: token.borderRadius, background: token.colorBgLayout }}>
-                <div style={{ width: 28, height: 3, borderRadius: 2, background: feature.color, marginBottom: 10 }} />
-                <Text type="secondary" className="text-12px block">{feature.label}</Text>
-                <Text strong className="text-22px leading-tight">{feature.value}</Text>
+              <div
+                key={feature.label}
+                className="flex flex-col justify-between gap-2"
+                style={{
+                  padding: '14px 16px',
+                  border: `1px solid ${token.colorBorderSecondary}`,
+                  borderRadius: token.borderRadius,
+                  background: token.colorBgLayout,
+                }}
+              >
+                <Text type="secondary" className="text-12px">{feature.label}</Text>
+                <Text
+                  strong
+                  className="text-22px leading-none font-mono"
+                  style={{ color: feature.value > 0 ? token.colorPrimary : token.colorText }}
+                >
+                  {feature.value}
+                </Text>
               </div>
             ))}
-            <div style={{ padding: 14, border: `1px solid ${token.colorBorderSecondary}`, borderRadius: token.borderRadius, background: token.colorBgLayout }}>
-              <div style={{ width: 28, height: 3, borderRadius: 2, background: token.colorInfo, marginBottom: 10 }} />
-              <Text type="secondary" className="text-12px block mb-2">{t.acl.randomizePortFeature}</Text>
-              <Tag color={policy?.randomizeClientPort ? 'success' : 'default'} className="m-0!">
-                {policy?.randomizeClientPort ? t.common.status.enabled : t.common.status.disabled}
-              </Tag>
+            <div
+              className="flex flex-col justify-between gap-2"
+              style={{
+                padding: '14px 16px',
+                border: `1px solid ${token.colorBorderSecondary}`,
+                borderRadius: token.borderRadius,
+                background: token.colorBgLayout,
+              }}
+            >
+              <Text type="secondary" className="text-12px">{t.acl.randomizePortFeature}</Text>
+              <div>
+                <Tag color={policy?.randomizeClientPort ? 'success' : 'default'} className="m-0!">
+                  {policy?.randomizeClientPort ? t.common.status.enabled : t.common.status.disabled}
+                </Tag>
+              </div>
             </div>
           </div>
         </Card>

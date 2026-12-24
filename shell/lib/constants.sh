@@ -28,6 +28,7 @@ readonly PANEL_DATA_DIR="${DEV_DATA_DIR}/panel"
 readonly INFLUXDB_DATA_DIR="${DEV_DATA_DIR}/influxdb"
 readonly HS_SPEC_DIR="${BACKEND_DIR}/pkg/hsapi/spec"
 readonly HS_BASELINE_FILE="${HS_SPEC_DIR}/BASELINE"
+readonly HEADSCALE_VERSION_FILE="${PROJECT_ROOT}/HEADSCALE_VERSION"
 
 # State files
 readonly API_KEY_STATE_FILE="${STATE_DIR}/api-key.env"
@@ -38,7 +39,16 @@ readonly HS_EXTRA_RECORDS_FILE="${HS_LIB_DIR}/extra-records.json"
 # Upstream repository and image naming
 readonly DEFAULT_HS_REPO_URL="https://github.com/juanfont/headscale.git"
 readonly HS_REPO_URL="${HS_REPO_URL:-${DEFAULT_HS_REPO_URL}}"
-readonly DEFAULT_HEADSCALE_VERSION="0.30.0-beta.1"
+if [[ ! -f "${HEADSCALE_VERSION_FILE}" ]]; then
+    printf 'ERROR: missing %s\n' "${HEADSCALE_VERSION_FILE}" >&2
+    return 1 2>/dev/null || exit 1
+fi
+DEFAULT_HEADSCALE_VERSION="$(tr -d '[:space:]' <"${HEADSCALE_VERSION_FILE}")"
+if [[ -z "${DEFAULT_HEADSCALE_VERSION}" ]]; then
+    printf 'ERROR: %s is empty\n' "${HEADSCALE_VERSION_FILE}" >&2
+    return 1 2>/dev/null || exit 1
+fi
+readonly DEFAULT_HEADSCALE_VERSION
 readonly DEFAULT_HEADSCALE_RELEASE_IMAGE="ghcr.io/juanfont/headscale:${DEFAULT_HEADSCALE_VERSION}"
 readonly HS_DEV_IMAGE_REPO="headscale-panel-dev/headscale"
 readonly HS_ALPINE_BASE_IMAGE="alpine:3.20"

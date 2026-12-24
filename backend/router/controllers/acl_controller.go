@@ -254,7 +254,7 @@ func (c *ACLController) AddRule(ctx *gin.Context) {
 // @Router /headscale/acl/update-rule [put]
 // UpdateRuleByIndex updates an ACL rule by its index
 type UpdateRuleByIndexRequest struct {
-	Index        int      `json:"index" binding:"required"`
+	Index        *int     `json:"index" binding:"required,min=0"`
 	Name         string   `json:"name"`
 	Sources      []string `json:"sources" binding:"required"`
 	Destinations []string `json:"destinations" binding:"required"`
@@ -269,7 +269,7 @@ func (c *ACLController) UpdateRuleByIndex(ctx *gin.Context) {
 	}
 
 	userID := ctx.GetUint("userID")
-	if err := services.ACLService.UpdateRuleByIndexWithContext(ctx.Request.Context(), userID, req.Index, req.Name, req.Sources, req.Destinations, req.Action); err != nil {
+	if err := services.ACLService.UpdateRuleByIndexWithContext(ctx.Request.Context(), userID, *req.Index, req.Name, req.Sources, req.Destinations, req.Action); err != nil {
 		unifyerror.Fail(ctx, err)
 		return
 	}

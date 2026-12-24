@@ -32,6 +32,7 @@ log_info "removing containers and volumes"
 compose down -v --remove-orphans || true
 
 log_info "removing generated dev data in ${DEV_DATA_DIR}"
+ensure_dev_data_ownership
 rm -rf "${DEV_DATA_DIR}"
 
 log_ok "dev environment reset"

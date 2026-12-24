@@ -24,6 +24,10 @@
   --font-mono: Consolas, 'Cascadia Mono', 'SFMono-Regular', Menlo, Monaco, 'Liberation Mono', 'Courier New', monospace;
 }
 
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--font-sans);
   margin: 0;
@@ -45,7 +49,11 @@ code, pre, .font-mono {
   border-radius: 3px;
 }
 
-/* Keep Ant Design Tour spotlight mask from intercepting popover button clicks */
+/* Keep Ant Design Tour spotlight mask below the tour popover and non-blocking */
+.ant-tour {
+  z-index: 1002 !important;
+}
+
 .ant-tour-mask,
 .ant-tour-mask * {
   pointer-events: none !important;

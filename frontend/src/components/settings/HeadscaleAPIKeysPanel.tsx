@@ -3,6 +3,7 @@ import { CopyOutlined, DeleteOutlined, KeyOutlined, PlusOutlined, ReloadOutlined
 import { Alert, Button, Input, Modal, Popconfirm, Space, Table, Tag, Typography } from 'antd';
 import { useCallback, useEffect, useState } from 'react';
 import { hsApiKeysApi } from '@/api/panel-settings';
+import { useTranslation } from '@/i18n/index';
 
 const { Text } = Typography;
 
@@ -14,6 +15,8 @@ interface Props {
 }
 
 export function HeadscaleAPIKeysPanel({ message }: Props) {
+  const t = useTranslation();
+  const k = t.settingsExtra.apiKeys;
   const [keys, setKeys] = useState<HeadscaleAPIKey[]>([]);
   const [loading, setLoading] = useState(false);
   const [creating, setCreating] = useState(false);
@@ -27,11 +30,11 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
       const res = await hsApiKeysApi.list();
       setKeys(res?.items ?? []);
     } catch (err: any) {
-      message.error(err?.message || 'Failed to load Headscale API keys');
+      message.error(err?.message || k.loadFailed);
     } finally {
       setLoading(false);
     }
-  }, [message]);
+  }, [k.loadFailed, message]);
 
   useEffect(() => {
     void load();
@@ -42,10 +45,10 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
     try {
       const res = await hsApiKeysApi.create({ expiration: expiration.trim() || undefined });
       setMintedKey(res?.api_key ?? '');
-      message.success('API Key created');
+      message.success(k.createSuccess);
       void load();
     } catch (err: any) {
-      message.error(err?.message || 'Failed to create API Key');
+      message.error(err?.message || k.createFailed);
     } finally {
       setCreating(false);
     }
@@ -58,20 +61,20 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
         id: Number.isFinite(idNum) && idNum > 0 ? idNum : undefined,
         prefix: record.prefix,
       });
-      message.success('API Key expired');
+      message.success(k.expireSuccess);
       void load();
     } catch (err: any) {
-      message.error(err?.message || 'Failed to expire API Key');
+      message.error(err?.message || k.expireFailed);
     }
   };
 
   const handleDelete = async (record: HeadscaleAPIKey) => {
     try {
       await hsApiKeysApi.delete(record.prefix, record.id);
-      message.success('API Key deleted');
+      message.success(k.deleteSuccess);
       void load();
     } catch (err: any) {
-      message.error(err?.message || 'Failed to delete API Key');
+      message.error(err?.message || k.deleteFailed);
     }
   };
 
@@ -79,13 +82,15 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
     <div className="flex flex-col gap-4">
       <div className="flex justify-between items-center flex-wrap gap-2">
         <Text type="secondary">
-          Manage Headscale server API keys (
+          {k.subtitle}
+          {' '}
+          (
           <code>/api/v1/apikey</code>
-          ).
+          )
         </Text>
         <Space>
           <Button icon={<ReloadOutlined spin={loading} />} onClick={load} loading={loading}>
-            Refresh
+            {t.common.actions.refresh}
           </Button>
           <Button
             type="primary"
@@ -96,7 +101,7 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
               setCreateOpen(true);
             }}
           >
-            Create API Key
+            {k.createButton}
           </Button>
         </Space>
       </div>
@@ -107,21 +112,21 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
         dataSource={keys}
         pagination={false}
         columns={[
-          { title: 'ID', dataIndex: 'id', key: 'id', width: 80 },
+          { title: k.colId, dataIndex: 'id', key: 'id', width: 80 },
           {
-            title: 'Prefix',
+            title: k.colPrefix,
             dataIndex: 'prefix',
             key: 'prefix',
             render: (v: string) => <Tag icon={<KeyOutlined />}>{v}</Tag>,
           },
           {
-            title: 'Created',
+            title: k.colCreated,
             dataIndex: 'createdAt',
             key: 'createdAt',
             render: (v?: string) => (v ? new Date(v).toLocaleString() : '—'),
           },
           {
-            title: 'Expiration',
+            title: k.colExpiration,
             dataIndex: 'expiration',
             key: 'expiration',
             render: (v?: string) => {
@@ -131,31 +136,31 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
               return (
                 <Space size={6}>
                   <span>{new Date(v).toLocaleString()}</span>
-                  {expired && <Tag color="red">Expired</Tag>}
+                  {expired && <Tag color="red">{k.expiredTag}</Tag>}
                 </Space>
               );
             },
           },
           {
-            title: 'Last Seen',
+            title: k.colLastSeen,
             dataIndex: 'lastSeen',
             key: 'lastSeen',
             render: (v?: string) => (v ? new Date(v).toLocaleString() : '—'),
           },
           {
-            title: 'Actions',
+            title: k.colActions,
             key: 'actions',
             width: 180,
             render: (_: unknown, record: HeadscaleAPIKey) => (
               <Space>
-                <Popconfirm title="Expire this API key?" onConfirm={() => handleExpire(record)}>
+                <Popconfirm title={k.expireConfirm} onConfirm={() => handleExpire(record)}>
                   <Button size="small" icon={<StopOutlined />}>
-                    Expire
+                    {k.expireButton}
                   </Button>
                 </Popconfirm>
-                <Popconfirm title="Delete this API key?" onConfirm={() => handleDelete(record)}>
+                <Popconfirm title={k.deleteConfirm} onConfirm={() => handleDelete(record)}>
                   <Button size="small" danger icon={<DeleteOutlined />}>
-                    Delete
+                    {t.common.actions.delete}
                   </Button>
                 </Popconfirm>
               </Space>
@@ -165,22 +170,22 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
       />
 
       <Modal
-        title="Create Headscale API Key"
+        title={k.modalTitle}
         open={createOpen}
         onCancel={() => setCreateOpen(false)}
         footer={
           mintedKey
             ? [
                 <Button key="close" type="primary" onClick={() => setCreateOpen(false)}>
-                  Done
+                  {k.doneButton}
                 </Button>,
               ]
             : [
                 <Button key="cancel" onClick={() => setCreateOpen(false)}>
-                  Cancel
+                  {t.common.actions.cancel}
                 </Button>,
                 <Button key="create" type="primary" loading={creating} onClick={handleCreate}>
-                  Create
+                  {t.common.actions.create}
                 </Button>,
               ]
         }
@@ -191,7 +196,7 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
                 <Alert
                   type="success"
                   showIcon
-                  message="Copy this API key now — Headscale will not show it again."
+                  message={k.copyHint}
                 />
                 <Input.Search
                   readOnly
@@ -199,14 +204,14 @@ export function HeadscaleAPIKeysPanel({ message }: Props) {
                   enterButton={<CopyOutlined />}
                   onSearch={async () => {
                     await navigator.clipboard.writeText(mintedKey);
-                    message.success('Copied API key');
+                    message.success(k.copiedToast);
                   }}
                 />
               </div>
             )
           : (
               <div className="flex flex-col gap-2">
-                <Text>Expiration duration (e.g. 24h, 720h, 2160h) or RFC3339 timestamp:</Text>
+                <Text>{k.expirationLabel}</Text>
                 <Input
                   value={expiration}
                   onChange={(e) => setExpiration(e.target.value)}

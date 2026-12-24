@@ -216,7 +216,7 @@ export default function Routes() {
               defaultPageSize: 10,
               showSizeChanger: true,
               pageSizeOptions: [10, 20, 50, 100],
-              showTotal: (t) => `${t} records`,
+              showTotal: (totalCount) => t.common.pagination.totalRecords.replace('{total}', String(totalCount)),
             }}
             locale={{
               emptyText: routes.length === 0 ? t.routes.noRoutes : t.routes.noMatch,

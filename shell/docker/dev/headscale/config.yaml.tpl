@@ -1,4 +1,4 @@
-# Seed config for headscale 0.30.0-beta.1.
+# Seed config for headscale (0.30+).
 # Once the panel manages headscale config (DB-first derivation), this file becomes
 # a bootstrap seed only; the panel owns every field listed in its registry.
 server_url: http://headscale:8080

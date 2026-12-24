@@ -3,6 +3,8 @@
 <p align="center">
     <a href="README-zh.md">中文</a> |
     <a href="README.md">English</a>
+    <br>
+    <a href="docs/screenshots-zh.md">界面演示</a>
 </p>
 
 <p align="center">
@@ -22,21 +24,7 @@
 
 一个现代化的 Headscale 管理面板，提供简洁、面向网络运维的用户界面，支持设备管理、用户管理、ACL 可视化、路由管理、DNS 管理、在线时长统计等功能。
 
-## 📸 界面截图
-
-### 仪表盘
-
-![仪表盘](docs/assets/dashboard_image.png)
-
-### ACL 管理
-
-![ACL 总览](docs/assets/acl_main_image.png)
-
-![ACL 规则编辑](docs/assets/acl_add_image.png)
-
-### DNS 管理
-
-![DNS 管理](docs/assets/dns_image.png)
+> **当前支持的 Headscale 版本**：`0.30.0-beta.1`（`≥ 0.30`）。详细适配进度与 API 基线见 [`docs/dev-handbook-zh.md`](docs/dev-handbook-zh.md#4-headscale-适配进度与-api-基线)。
 
 ## ✨ 核心功能
 
@@ -49,31 +37,28 @@
 
 ### 📊 监控统计
 - **在线时长统计**：基于 InfluxDB 的精确时长记录
-- **设备状态监控**：实时显示设备在线/离线状态及历史曲线
-- **流量统计**：设备流量趋势分析
-- **数据可视化**：Recharts 图表展示
+- **设备状态监控**：实时显示设备在线/离线状态及历史状态条
+- **在线率概览**：支持今日、近 7 天、近 30 天与历史在线率统计
 
 ### 🛠️ 设备管理
-- **设备列表**：查看所有已注册的设备
-- **设备操作**：重命名、删除、过期、添加/修改标签
-- **节点注册**：手动注册新节点到指定用户
-- **筛选搜索**：按用户、状态、标签筛选
+- **设备列表**：查看所有已注册设备，支持按用户、状态、标签筛选搜索
+- **设备操作**：重命名、删除、过期、添加/修改标签、补全缺失 IP
+- **节点注册与认证**：手动注册新节点，或审批/拒绝待认证会话
 - **预授权密钥**：创建、查看、过期 PreAuthKey
 
-### 👥 用户管理
-- **Headscale 用户**：创建、重命名、删除 Headscale 网络用户
+### 👥 用户与权限管理
+- **网络身份（Headscale 用户）**：创建、重命名、删除及对账 Headscale 网络用户
 - **面板账户**：独立的面板登录账户管理，支持启用/禁用
-- **网络身份绑定**：将面板账户与 Headscale 用户绑定，支持多身份
-- **用户组与权限**：基于 RBAC 的用户组管理和细粒度权限分配
+- **网络身份绑定**：将面板账户与 Headscale 网络身份绑定，支持多身份
+- **角色与权限**：基于 RBAC 的角色管理与细粒度权限分配
 - **2FA 支持**：TOTP 两步验证
 
 ### 🔒 ACL 管理
-- **可视化编辑**：图形化 ACL 规则编辑器，支持增删改
-- **原始编辑**：直接编辑 HuJSON 原始策略内容
-- **AI 辅助生成**：通过自然语言描述自动生成 ACL 规则
-- **版本历史**：保留历史策略版本，支持回溯
-- **访问检查**：验证特定源/目的之间的访问权限
-- **一键应用**：将策略直接推送到 Headscale
+- **声明式 Grants**：支持 Headscale 0.30+ Grants 策略可视化编辑
+- **旧版 ACL 规则**：图形化规则编辑器，支持拖拽调整优先级顺序
+- **新版策略能力**：查看与编辑 `NodeAttrs`、SSH 规则/测试、自动批准路由、随机客户端端口等
+- **JSON 编辑器**：直接编辑 HuJSON 策略内容
+- **资源同步**：一键将已定义资源同步为 ACL Hosts 条目
 
 ### 🛣️ 路由管理
 - **路由列表**：查看所有设备发布的子网路由
@@ -91,10 +76,13 @@
 ### 📦 资源中心
 - **资源管理**：以 IP + 端口形式定义内部资源（ACL 主机别名）
 - **资源同步**：将资源自动同步为 ACL Hosts 条目
-- **权限控制**：基于用户组的资源访问控制
+- **权限控制**：基于角色的资源访问控制
 
-### ⚙️ 系统设置
-- **连接配置**：管理 Headscale HTTP API 地址和 API Key
+### ⚙️ 系统设置与运维
+- **初始化向导**：引导式首次配置，内置预检与连通性测试
+- **连接配置**：管理 Headscale HTTP API 地址、API Key 与 TLS 模式
+- **配置托管**：Headscale 配置文件校验、漂移检测与下发部署
+- **生命周期控制**：可选通过 Docker 启停/重启 Headscale 容器（`HS_LIFECYCLE_ENABLED`）
 - **数据同步**：从 Headscale 手动同步数据
 
 ### 🆔 OIDC Provider
@@ -129,8 +117,9 @@ networks:
       config:
         - subnet: 172.20.200.0/24
 
+services:
   headscale-server:
-    image: headscale/headscale:stable
+    image: ghcr.io/juanfont/headscale:0.30.0-beta.1
     container_name: headscale-server
     hostname: headscale-server
     volumes:
@@ -158,13 +147,15 @@ networks:
     volumes:
       - ./headscale/config:/app/headscale/etc
       - ./headscale/data:/app/headscale/lib
-      - ./headscale/panel:/app/data
+      - ./panel/data:/app/data
     environment:
-      SYSTEM_BASE_URL: https://vpn.example.com/panel
-      JWT_SECRET: 32_random_string
+      SYSTEM_BASE_URL: http://localhost:8090/panel
+      JWT_SECRET: replace-this-with-at-least-32-chars-random-secret
       JWT_EXPIRE: 24
-    expose:
-      - '8080'
+      HEADSCALE_ETC_DIR: /app/headscale/etc
+      HEADSCALE_LIB_DIR: /app/headscale/lib
+    ports:
+      - '8090:8080'
     networks:
       - private
     depends_on:
@@ -186,14 +177,16 @@ mkdir -p headscale/config headscale/data panel/data
 docker compose up -d
 
 # 生成 Headscale API Key（首次启动后执行）
-docker exec headscale headscale api keys create
+docker exec headscale-server headscale api keys create
 ```
 
-首次访问面板（`http://localhost:8090` 或反向代理地址），进入初始化向导，在「连接配置」步骤填写：
+首次访问面板（`http://localhost:8090/panel` 或反向代理地址），进入初始化向导，在「连接配置」步骤填写：
 
-- **API 地址**：`http://headscale:8080`（面板与 Headscale 位于同一 Docker 网络，直接使用服务名与 HTTP 端口）
+- **API 地址**：`http://headscale-server:8080`（面板与 Headscale 位于同一 Docker 网络，直接使用服务名与 HTTP 端口）
 - **API Key**：填入上方命令生成的 Key
 - **允许明文 HTTP**：Headscale 的 HTTP 监听未启用 TLS 时勾选
+
+> 若在生产环境通过反向代理（如 Nginx）暴露服务，请将 `SYSTEM_BASE_URL` 改为外部 HTTPS 地址（如 `https://vpn.example.com/panel`），并将 `ports` 改回 `expose: ['8080']`。
 
 ### TLS 模式选择（初始化向导/设置页）
 
@@ -357,114 +350,9 @@ server {
 
 ---
 
-## 🧭 Headscale 适配进度
-
-面板通过 Headscale 的 HTTP API 通信，并针对一个特定的上游 commit 适配。升级 Headscale 之前请先核对下表。
-
-| 项         | 值                                                                                                                        |
-| ---------- | ------------------------------------------------------------------------------------------------------------------------- |
-| 适配基线   | `juanfont/headscale@69349bdcd3f301592a8c364491109876859ac257`                                                             |
-| 基线版本   | `0.30.0-beta.1`                                                                                                           |
-| 版本门禁   | 能力探测——`/api/v1/health` 有响应即视为 ≥ 0.30。`/version` 的版本字符串在开发构建中可能为空或 `dev`，因此不作为门禁依据。 |
-| 使用的 API | `/api/v1/{apikey,auth,health,node,policy,preauthkey,user}`、`/api/headscale/v0/{oauth-clients,nodes,policy,tags}` |
-| API 演进计划 | 当前处于 `v1+v0-full` 过渡形态；上游 Headscale 已弃用 `/api/v1` 并计划在 `0.33` 中彻底移除。待 `0.33` 全面使用 `v0` 替换时，panel 也将全量切换到 `/api/headscale/v0`。 |
-| 未使用     | `/api/v2/oauth`、`/api/v2/keys` 写操作、`PATCH /api/v2/tailnet/-/settings`（上游返回 501）                                |
-
-升级 Headscale 均通过 `mise` 执行：
-
-```bash
-# 1) 查看上游变更
-mise run hs:diff -- <旧版本> <新版本>
-
-# 2) 为新 commit 重新生成并入库 OpenAPI 文档
-mise run hs:vendor-spec -- <新版本>
-# 然后更新 backend/pkg/hsapi/spec/BASELINE 中的基线 commit
-```
-
-`mise run hs:check-drift` 会在适配基线与入库的 OpenAPI 文档不一致时让 CI 失败。
-
 ## 🔧 开发指南
 
-项目工具链与全部开发/运维脚本统一由根目录单一 [`mise.toml`](mise.toml) 管理。完整的从零启动手册见 [`docs/dev-handbook-zh.md`](docs/dev-handbook-zh.md)。
-
-### 前置要求
-
-- Docker + Docker Compose（含 `docker compose` 插件）及 `/dev/net/tun`
-- [`mise`](https://mise.jdx.dev/)
-- `openssl`、`jq`
-
-### 一条命令起本地组网环境
-
-所有本地开发环境产生的数据集中存放在根目录 `dev-data/`（已加入 `.gitignore`），不再污染 `shell/` 目录。
-
-```bash
-mise trust mise.toml && mise install
-mise run dev:up             # 启动完整容器化开发环境（使用 Headscale 正式镜像）
-mise run dev:up:host        # 基础设施在容器内，面板在宿主机通过 `mise run backend:dev` 运行
-mise run dev:verify         # 端到端组网断言
-mise run dev:logs           # 跟踪日志，可传服务名
-mise run dev:down           # 停止，保留数据卷与 dev-data/
-mise run dev:reset          # 全部销毁，包括容器、卷与 dev-data/
-```
-
-| 地址               | 值                                                                               |
-| ------------------ | -------------------------------------------------------------------------------- |
-| Headscale HTTP API | http://localhost:5080                                                            |
-| 面板               | http://localhost:8090/panel                                                      |
-| InfluxDB           | http://localhost:8086                                                            |
-| 组网目标           | http://172.31.0.10（`target-a`，net-a）、http://172.32.0.10（`target-b`，net-b） |
-
-**网络布局** —— 两个客户端不共享任何网桥，因此它们之间的任何连通都必须经过 Headscale：
-
-```
-core         headscale, panel, influxdb
-net-a        172.31.0.0/24   client-a (172.31.0.20), target-a (172.31.0.10)
-net-b        172.32.0.0/24   client-b (172.32.0.20), target-b (172.32.0.10)
-```
-
-`client-a` 广播 `172.31.0.0/24`，`client-b` 接受路由。在路由被批准之前不会通，这正是 `verify.sh` 验证的内容：
-
-1. `client-a` 无法访问 `172.32.0.10`（网桥隔离）
-2. 两个客户端都出现在 `tailscale status` 中
-3. `client-b` 无法访问 `172.31.0.10`（路由尚未批准）
-4. `POST /api/v1/node/{id}/approve_routes` 批准 `172.31.0.0/24`
-5. `client-b` 经 `client-a` 访问到 `172.31.0.10`
-6. `/api/v1/node` 报告 2/2 节点在线
-
-> 跨网桥流量通过 DERP 中转，因此两个客户端需要能访问 `controlplane.tailscale.com`。若需完全离线，请把 `shell/docker/dev/headscale/config.0.30.0-beta.1.yaml.tpl` 中的 `derp.urls` 替换为自建 DERP 地图。
-
-### Profile
-
-开发环境默认运行配置的 Headscale 正式版镜像（见 `shell/docker/dev/.env` 中的 `HEADSCALE_IMAGE_RELEASE`）。
-
-### TLS 证书
-
-开发环境默认在 Docker 网络内使用明文 HTTP。只有需要验证面板的 TLS 选项时才需要证书：
-
-```bash
-mise run certs:self-signed   # SAN 覆盖 headscale、panel、localhost 与宿主 IP
-mise run certs:private-ca    # 私有 CA；把 ca.crt 粘贴到面板
-```
-
-产物写入 `dev-data/cert`。在 headscale 容器内把 `tls.cert_path` / `tls.key_path` 指向它们。
-
-### 从面板启停 Headscale
-
-面板可以启停由 Docker 管理的 Headscale，默认关闭：
-
-| 变量                   | 默认值   | 说明                                                                |
-| ---------------------- | -------- | ------------------------------------------------------------------- |
-| `HS_LIFECYCLE_ENABLED` | `false`  | 总开关。开发用 compose 中也是 `false`，保证手动重启路径始终被验证。 |
-| `HS_LIFECYCLE_MODE`    | `docker` | 仅支持 `docker`。                                                   |
-| `HS_CONTAINER_NAME`    | —        | 必填，必须与实际运行的容器名一致。                                  |
-
-开启时需要把 `/var/run/docker.sock`（读写）挂载进面板容器，开发用 compose 已处理。关闭时，所有需要重启的操作都会返回可直接复制的命令提示。
-
-### 构建 Docker 镜像
-
-```bash
-docker build -t headscale-panel .
-```
+本地开发环境搭建、架构说明及 Headscale 适配/升级流程，请参阅 [`docs/dev-handbook-zh.md`](docs/dev-handbook-zh.md)。
 
 ---
 

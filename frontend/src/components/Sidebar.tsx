@@ -61,6 +61,7 @@ const menuIconMap: Record<string, React.ReactNode> = {
 
 const menuPaths: Record<string, string> = {
   dashboard: '/',
+  devices: '/devices',
   networkIdentities: '/network-identities',
   routes: '/routes',
   resources: '/resources',

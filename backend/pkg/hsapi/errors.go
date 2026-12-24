@@ -99,7 +99,7 @@ type problem struct {
 	Detail string `json:"detail"`
 }
 
-// v1Status is the grpc-gateway compatible error body /api/v1 returns in 0.30.0-beta.1+.
+// v1Status is the grpc-gateway compatible error body /api/v1 returns in 0.30+.
 type v1Status struct {
 	Code    int32  `json:"code"`
 	Message string `json:"message"`

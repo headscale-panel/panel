@@ -22,11 +22,14 @@ x-tailscale-base: &tailscale-base
 services:
 
   headscale:
-    image: ${HEADSCALE_IMAGE:-ghcr.io/juanfont/headscale:0.30.0-beta.1}
+    image: ${HEADSCALE_IMAGE:?HEADSCALE_IMAGE must be set (run via mise or export HEADSCALE_IMAGE)}
+    user: "${DEV_UID_GID:-1000:1000}"
     container_name: panel-dev-headscale
     hostname: headscale
     restart: unless-stopped
     command: serve
+    tmpfs:
+      - /var/run/headscale:mode=0777
     volumes:
       - ${DEV_DATA_DIR:-../../../dev-data}/headscale/lib:/var/lib/headscale
       - ${DEV_DATA_DIR:-../../../dev-data}/headscale/etc:/etc/headscale:ro
@@ -51,6 +54,7 @@ services:
 
   panel:
     image: ${PANEL_IMAGE:-headscale-panel:dev}
+    user: "${DEV_UID_GID:-1000:1000}"
     build:
       context: ../../..
       dockerfile: Dockerfile
@@ -102,8 +106,13 @@ services:
 
   influxdb:
     image: influxdb:2
+    user: "${DEV_UID_GID:-1000:1000}"
     container_name: panel-dev-influxdb
     restart: unless-stopped
+    tmpfs:
+      - /etc/influxdb2:mode=0777
+    ports:
+      - "${INFLUXDB_HOST_PORT:-8086}:8086"
     environment:
       DOCKER_INFLUXDB_INIT_MODE: setup
       DOCKER_INFLUXDB_INIT_USERNAME: ${INFLUXDB_ADMIN_USER:-admin}

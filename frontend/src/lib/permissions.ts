@@ -133,8 +133,7 @@ export function canAccessSection(user: User | null | undefined, section: AppSect
     case 'devices':
       return !isAdmin(user) && hasAnyPermission(user, SELF_DEVICE_PERMISSIONS);
     case 'networkIdentities':
-      return hasPermission(user, PermissionCode.NetworkIdentityList)
-        || hasPermission(user, PermissionCode.NetworkDeviceListSelf);
+      return hasPermission(user, PermissionCode.NetworkIdentityList);
     case 'routes':
       return hasPermission(user, PermissionCode.NetworkRouteList);
     case 'resources':

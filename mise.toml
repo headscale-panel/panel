@@ -21,6 +21,13 @@ description = "Run the Go backend locally"
 dir = "backend"
 run = "go run ."
 
+[tasks."backend:dev".env]
+DATA_DIR = "{{config_root}}/dev-data/panel"
+DB_PATH = "{{config_root}}/dev-data/panel/data.db"
+JWT_KEY_DIR = "{{config_root}}/dev-data/panel/keys"
+HEADSCALE_ETC_DIR = "{{config_root}}/dev-data/headscale/etc"
+HEADSCALE_LIB_DIR = "{{config_root}}/dev-data/headscale/lib"
+
 [tasks."backend:build"]
 description = "Build the Go backend binary"
 dir = "backend"

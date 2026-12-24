@@ -3,6 +3,8 @@
 <p align="center">
     <a href="README-zh.md">中文</a> |
     <a href="README.md">English</a>
+    <br>
+    <a href="docs/screenshots.md">Screenshots</a>
 </p>
 
 <p align="center">
@@ -22,21 +24,7 @@
 
 A modern Headscale management panel with a clean, network-operations-focused UI. Supports device management, user management, ACL visualization, route management, DNS management, uptime statistics, and more.
 
-## 📸 Screenshots
-
-### Dashboard
-
-![Dashboard](docs/assets/dashboard_image.png)
-
-### ACL
-
-![ACL Overview](docs/assets/acl_main_image.png)
-
-![ACL Rule Editor](docs/assets/acl_add_image.png)
-
-### DNS
-
-![DNS Management](docs/assets/dns_image.png)
+> **Supported Headscale Version**: `0.30.0-beta.1` (`≥ 0.30`). For API baseline and upgrade details, see [`docs/dev-handbook.md`](docs/dev-handbook.md#4-headscale-compatibility--api-baseline).
 
 ## ✨ Features
 
@@ -49,31 +37,28 @@ A modern Headscale management panel with a clean, network-operations-focused UI.
 
 ### 📊 Monitoring & Statistics
 - **Uptime tracking**: Accurate session duration recording backed by InfluxDB
-- **Device status monitoring**: Real-time online/offline indicators with historical charts
-- **Traffic statistics**: Device traffic trend analysis
-- **Data visualization**: Interactive charts powered by Recharts
+- **Device status monitoring**: Real-time online/offline indicators with historical uptime bars
+- **Health overview**: Today, 7-day, 30-day, and all-time online rate statistics
 
 ### 🛠️ Device Management
-- **Device list**: Browse all registered devices
-- **Device actions**: Rename, delete, expire, add/edit tags
-- **Node registration**: Manually register new nodes to a specific user
-- **Filtering & search**: Filter by user, status, or tag
+- **Device list**: Browse all registered devices with filtering by user, status, or tag
+- **Device actions**: Rename, delete, expire, add/edit tags, and backfill missing IPs
+- **Node registration & auth**: Manually register nodes or approve/reject pending auth sessions
 - **Pre-auth keys**: Create, view, and expire PreAuthKeys
 
-### 👥 User Management
-- **Headscale users**: Create, rename, and delete Headscale network users
+### 👥 Users & Access Control
+- **Network identities**: Create, rename, delete, and reconcile Headscale users
 - **Panel accounts**: Standalone panel login accounts with enable/disable support
-- **Identity binding**: Bind panel accounts to Headscale users (multiple identities supported)
-- **Groups & permissions**: RBAC-based group management with fine-grained permission assignment
+- **Identity binding**: Bind panel accounts to Headscale network identities (multiple identities supported)
+- **Roles & permissions**: RBAC-based role management with fine-grained permission assignment
 - **2FA support**: TOTP two-factor authentication
 
 ### 🔒 ACL Management
-- **Visual editor**: Graphical ACL rule editor with add/edit/delete support
-- **Raw editor**: Direct HuJSON policy editing
-- **AI-assisted generation**: Auto-generate ACL rules from natural language descriptions
-- **Version history**: Keeps historical policy versions for rollback
-- **Access check**: Verify access permissions between a given source and destination
-- **One-click apply**: Push the policy directly to Headscale
+- **Declarative Grants**: Visual editor for Headscale 0.30+ Grants
+- **Legacy ACL rules**: Graphical rule editor with drag-and-drop priority ordering
+- **Modern policy features**: View and edit `NodeAttrs`, SSH rules/tests, auto-approved routes, and randomized client ports
+- **JSON editor**: Direct HuJSON policy editing
+- **Resource sync**: Sync defined resources as ACL Hosts entries
 
 ### 🛣️ Route Management
 - **Route list**: View all subnet routes advertised by devices
@@ -91,10 +76,13 @@ A modern Headscale management panel with a clean, network-operations-focused UI.
 ### 📦 Resource Center
 - **Resource management**: Define internal resources by IP + port (ACL host aliases)
 - **Resource sync**: Automatically sync resources as ACL Hosts entries
-- **Access control**: Group-based resource access control
+- **Access control**: Role-based resource access control
 
-### ⚙️ System Settings
-- **Connection config**: Manage the Headscale HTTP API address and API key
+### ⚙️ System Settings & Operations
+- **Setup wizard**: Guided initial configuration with preflight and connectivity checks
+- **Connection config**: Manage Headscale HTTP API address, API key, and TLS mode
+- **Config management**: Validate, detect drift, and deploy Headscale config files
+- **Lifecycle control**: Optional Docker-managed Headscale start/stop/restart (`HS_LIFECYCLE_ENABLED`)
 - **Data sync**: Manually sync data from Headscale
 
 ### 🆔 OIDC Provider
@@ -129,8 +117,9 @@ networks:
       config:
         - subnet: 172.20.200.0/24
 
+services:
   headscale-server:
-    image: headscale/headscale:stable
+    image: ghcr.io/juanfont/headscale:0.30.0-beta.1
     container_name: headscale-server
     hostname: headscale-server
     volumes:
@@ -158,13 +147,15 @@ networks:
     volumes:
       - ./headscale/config:/app/headscale/etc
       - ./headscale/data:/app/headscale/lib
-      - ./headscale/panel:/app/data
+      - ./panel/data:/app/data
     environment:
-      SYSTEM_BASE_URL: https://vpn.example.com/panel
-      JWT_SECRET: 32_random_string
+      SYSTEM_BASE_URL: http://localhost:8090/panel
+      JWT_SECRET: replace-this-with-at-least-32-chars-random-secret
       JWT_EXPIRE: 24
-    expose:
-      - '8080'
+      HEADSCALE_ETC_DIR: /app/headscale/etc
+      HEADSCALE_LIB_DIR: /app/headscale/lib
+    ports:
+      - '8090:8080'
     networks:
       - private
     depends_on:
@@ -186,14 +177,16 @@ mkdir -p headscale/config headscale/data panel/data
 docker compose up -d
 
 # Generate a Headscale API key (run after first startup)
-docker exec headscale headscale api keys create
+docker exec headscale-server headscale api keys create
 ```
 
-On first access (`http://localhost:8090` or your reverse-proxy address), the setup wizard will open. In the **Connection** step, fill in:
+On first access (`http://localhost:8090/panel` or your reverse-proxy address), the setup wizard will open. In the **Connection** step, fill in:
 
-- **API address**: `http://headscale:8080` (panel and Headscale share the same Docker network — use the service name and the HTTP port)
+- **API address**: `http://headscale-server:8080` (panel and Headscale share the same Docker network — use the service name and the HTTP port)
 - **API Key**: the key generated by the command above
 - **Allow plain HTTP**: check this when Headscale's HTTP listener has no TLS
+
+> For production behind a reverse proxy (e.g. Nginx), set `SYSTEM_BASE_URL` to your external HTTPS URL (such as `https://vpn.example.com/panel`) and replace `ports` with `expose: ['8080']`.
 
 ### TLS Mode Selection (Setup/Settings)
 
@@ -369,125 +362,9 @@ server {
 
 ---
 
-## 🧭 Headscale Compatibility
-
-The panel talks to Headscale over its HTTP API and targets one specific upstream
-commit. Before upgrading Headscale, check this table.
-
-| Item                  | Value                                                                                                                                                         |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Adapted commit        | `juanfont/headscale@69349bdcd3f301592a8c364491109876859ac257`                                                                                                 |
-| Adapted version       | `0.30.0-beta.1`                                                                                                                                               |
-| Gate                  | capability probe — `/api/v1/health` responding means ≥ 0.30. The `/version` string is never used as a gate because dev builds report an empty or `dev` value. |
-| APIs used             | `/api/v1/{apikey,auth,health,node,policy,preauthkey,user}`, `/api/headscale/v0/{oauth-clients,nodes,policy,tags}`                                             |
-| API migration plan    | Currently in a `v1+v0-full` transition; upstream Headscale deprecated `/api/v1` and will remove it in `0.33`. Once `0.33` switches fully to `v0`, the panel will also migrate completely to `/api/headscale/v0`. |
-| Not used              | `/api/v2/oauth`, `/api/v2/keys` writes, `PATCH /api/v2/tailnet/-/settings` (upstream returns 501)                                                             |
-
-Upgrading Headscale is managed via `mise`:
-
-```bash
-# 1) See what changed upstream
-mise run hs:diff -- <old-ref> <new-ref>
-
-# 2) Refresh the vendored OpenAPI document for the new commit
-mise run hs:vendor-spec -- <new-ref>
-# then update backend/pkg/hsapi/spec/BASELINE
-```
-
-`mise run hs:check-drift` fails CI when the adapted commit and the
-vendored OpenAPI document disagree.
-
 ## 🔧 Development
 
-The project toolchain and all development/ops scripts are managed in a single root [`mise.toml`](mise.toml). For the complete from-zero startup guide, see [`docs/dev-handbook.md`](docs/dev-handbook.md).
-
-### Prerequisites
-
-- Docker + Docker Compose (with the `docker compose` plugin) and `/dev/net/tun`
-- [`mise`](https://mise.jdx.dev/)
-- `openssl`, `jq`
-
-### One-Command Local Tailnet
-
-All runtime data generated by the local dev stack is stored in root `dev-data/` (git-ignored) instead of polluting `shell/`.
-
-```bash
-mise trust mise.toml && mise install
-mise run dev:up             # start full containerized dev stack (released Headscale image)
-mise run dev:up:host        # infra in Docker; run panel locally via `mise run backend:dev`
-mise run dev:verify         # end-to-end tailnet assertions
-mise run dev:logs           # follow everything, or pass service names
-mise run dev:down           # stop, keep volumes and dev-data/
-mise run dev:reset          # destroy containers, volumes, and dev-data/
-```
-
-| Address            | Value                                                                          |
-| ------------------ | ------------------------------------------------------------------------------ |
-| Headscale HTTP API | http://localhost:5080                                                          |
-| Panel              | http://localhost:8090/panel                                                    |
-| InfluxDB           | http://localhost:8086                                                          |
-| Tailnet targets    | http://172.31.0.10 (`target-a`, net-a), http://172.32.0.10 (`target-b`, net-b) |
-
-**Network layout** — the two clients never share a bridge, so any connectivity
-between them has to travel through Headscale:
-
-```
-core         headscale, panel, influxdb
-net-a        172.31.0.0/24   client-a (172.31.0.20), target-a (172.31.0.10)
-net-b        172.32.0.0/24   client-b (172.32.0.20), target-b (172.32.0.10)
-```
-
-`client-a` advertises `172.31.0.0/24`; `client-b` accepts routes. Nothing
-crosses until the route is approved, which is exactly what `verify.sh` checks:
-
-1. `client-a` cannot reach `172.32.0.10` (bridges are isolated)
-2. both clients appear in `tailscale status`
-3. `client-b` cannot reach `172.31.0.10` (route approved yet?)
-4. `POST /api/v1/node/{id}/approve_routes` for `172.31.0.0/24`
-5. `client-b` reaches `172.31.0.10` through `client-a`
-6. `/api/v1/node` reports 2/2 nodes online
-
-> Cross-bridge traffic is relayed through a DERP server, so the two clients need
-> outbound internet access to `controlplane.tailscale.com`. For a fully offline
-> setup, replace `derp.urls` in `shell/docker/dev/headscale/config.0.30.0-beta.1.yaml.tpl`
-> with your own DERP map.
-
-### Profile
-
-The dev stack defaults to the configured released Headscale image (`HEADSCALE_IMAGE_RELEASE` in `shell/docker/dev/.env`).
-
-### TLS Certificates
-
-Dev defaults to plain HTTP inside the Docker network. Certificates are only
-needed when exercising the panel's TLS options:
-
-```bash
-mise run certs:self-signed   # SAN covers headscale, panel, localhost, host IP
-mise run certs:private-ca    # private CA; paste ca.crt into the panel
-```
-
-Artifacts land in `dev-data/cert`. Point `tls.cert_path` /
-`tls.key_path` at them inside the headscale container.
-
-### Controlling Headscale From The Panel
-
-The panel can start, stop and restart a Docker-managed Headscale. It is opt-in:
-
-| Variable               | Default  | Meaning                                                                        |
-| ---------------------- | -------- | ------------------------------------------------------------------------------ |
-| `HS_LIFECYCLE_ENABLED` | `false`  | Master switch. Off in the dev compose too, so the manual path stays exercised. |
-| `HS_LIFECYCLE_MODE`    | `docker` | Only `docker` is supported.                                                    |
-| `HS_CONTAINER_NAME`    | —        | Required. Must match the running container name.                               |
-
-When enabled you must mount `/var/run/docker.sock` (read-write) into the panel
-container; the dev compose already does. When disabled, every action that would
-require a restart returns a copy-pasteable manual command instead.
-
-### Building the Docker Image
-
-```bash
-docker build -t headscale-panel .
-```
+For local development setup, architecture details, and Headscale compatibility/upgrade workflows, see [`docs/dev-handbook.md`](docs/dev-handbook.md).
 
 ---
 

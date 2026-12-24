@@ -138,7 +138,7 @@ export default function BindingTransfer({ accountId, bindings, identities, onUpd
                           pa.toast.bindingUpdateSuccess,
                         )}
                     >
-                      {pa.detail.binding.editBindings}
+                      {pa.detail.binding.unbind}
                     </Button>
                   ),
                 },

@@ -18,10 +18,10 @@
 import type { ReactNode } from 'react';
 import { LoadingOutlined } from '@ant-design/icons';
 import { Spin } from 'antd';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Route, Switch, useLocation, Router as WouterRouter } from 'wouter';
 import NotFound from '@/pages/NotFound';
-import { setupApi, statusApi } from './api';
+import { authApi, setupApi, statusApi } from './api';
 import ErrorBoundary from './components/ErrorBoundary';
 import GuideTour from './components/GuideTour';
 import ProtectedRoute from './components/ProtectedRoute';
@@ -105,6 +105,32 @@ function SetupGuard({ children }: { children: ReactNode }) {
     return null;
 
   return <>{children}</>;
+}
+
+/** Refreshes the signed-in user's profile and permissions once per mount. */
+function SessionSyncLoader() {
+  const { isAuthenticated, user, updateUser } = useAuthStore();
+  const syncedRef = useRef(false);
+
+  useEffect(() => {
+    if (!isAuthenticated || !user) {
+      syncedRef.current = false;
+      return;
+    }
+    if (syncedRef.current)
+      return;
+    syncedRef.current = true;
+
+    authApi
+      .me()
+      .then((me) => {
+        if (me)
+          updateUser(me);
+      })
+      .catch(() => { /* interceptor handles 401; ignore transient errors */ });
+  }, [isAuthenticated, user, updateUser]);
+
+  return null;
 }
 
 /** Fetches the global system status once after the user is authenticated. */
@@ -193,6 +219,7 @@ function App() {
         <ThemedApp>
           <WouterRouter base={BASE}>
             <SetupGuard>
+              <SessionSyncLoader />
               <SystemStatusLoader />
               <AppRoutes />
               <GuideTour />

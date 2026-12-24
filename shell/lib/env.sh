@@ -19,7 +19,20 @@ load_dev_env() {
     # shellcheck disable=SC1090
     source "${DOCKER_ENV_FILE}"
     set +a
+    export DEV_UID_GID="${DEV_UID_GID:-$(id -u):$(id -g)}"
     mkdir -p "${STATE_DIR}"
+}
+
+ensure_dev_data_ownership() {
+    [[ -d "${DEV_DATA_DIR}" ]] || return 0
+    local uid gid foreign
+    uid="$(id -u)"
+    gid="$(id -g)"
+    foreign="$(find "${DEV_DATA_DIR}" \( ! -user "${uid}" -o ! -group "${gid}" \) -print -quit 2>/dev/null || true)"
+    if [[ -n "${foreign}" ]] || ! find "${DEV_DATA_DIR}" -maxdepth 4 >/dev/null 2>&1; then
+        log_info "fixing ${DEV_DATA_DIR} ownership to ${uid}:${gid}"
+        docker run --rm -v "${DEV_DATA_DIR}:/dev-data" "${HS_ALPINE_BASE_IMAGE}" chown -R "${uid}:${gid}" /dev-data
+    fi
 }
 
 read_adapted_commit() {
