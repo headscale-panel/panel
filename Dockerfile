@@ -38,21 +38,17 @@ RUN if [ -n "$ALPINE_MIRROR" ]; then \
     sed -i "s/dl-cdn.alpinelinux.org/$ALPINE_MIRROR/g" /etc/apk/repositories; \
     fi && \
     apk update && \
-    apk add --no-cache ca-certificates tzdata docker-cli && \
-    addgroup -S appgroup && \
-    adduser -S -G appgroup -h /app appuser
+    apk add --no-cache ca-certificates tzdata docker-cli
 
 WORKDIR /app
 
 COPY --from=backend-builder /build/headscale-panel .
 COPY --from=frontend-builder /build/dist ./frontend/
 
-RUN mkdir -p /app/data && chown -R appuser:appgroup /app
+RUN mkdir -p /app/data
 
 ENV GIN_MODE=release
 ENV FRONTEND_DIR=/app/frontend
 EXPOSE 8080
-
-USER appuser:appgroup
 
 ENTRYPOINT ["./headscale-panel"]
