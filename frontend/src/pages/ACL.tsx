@@ -381,6 +381,7 @@ export default function ACL() {
             <Button data-tour-id="acl-sync" icon={<DatabaseOutlined />} onClick={handleSyncResources} disabled={saving}>{t.acl.syncResources}</Button>
             <Button data-tour-id="acl-json" icon={<CodeOutlined />} onClick={handleExportJson}>{t.acl.jsonEditor}</Button>
             <Button
+              type="primary"
               icon={<PlusOutlined />}
               onClick={() => {
                 setEditingGrant(null);
@@ -391,7 +392,6 @@ export default function ACL() {
               {t.acl.addGrant}
             </Button>
             <Button
-              type="primary"
               icon={<PlusOutlined />}
               data-tour-id="acl-add-rule"
               onClick={() => {
