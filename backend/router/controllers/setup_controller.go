@@ -157,14 +157,14 @@ type ConnectivityPollRequest struct {
 }
 
 // ConnectivityCheck godoc
-// @Summary Check Headscale gRPC connectivity
+// @Summary Check Headscale API connectivity
 // @Tags setup
 // @Accept json
 // @Produce json
 // @Param body body ConnectivityCheckRequest false "Connectivity check options"
 // @Success 200 {object} unifyerror.Response{data=object}
 // @Router /setup/connectivity-check [post]
-// ConnectivityCheck validates gRPC reachability and optional API access.
+// ConnectivityCheck validates Headscale HTTP API reachability and optional authentication.
 func (s *SetupController) ConnectivityCheck(ctx *gin.Context) {
 	if err := requireSetupBootstrap(ctx); err != nil {
 		unifyerror.Fail(ctx, err)

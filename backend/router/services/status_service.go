@@ -31,7 +31,7 @@ type SystemStatus struct {
 	OIDCEnabled bool `json:"oidc_enabled"`
 	// DinDMode reports whether Docker-in-Docker auto-restart is enabled.
 	DinDMode bool `json:"dind_mode"`
-	// HSConnected reports whether the panel can reach the Headscale gRPC service.
+	// HSConnected reports whether the panel can reach the Headscale HTTP API service.
 	HSConnected bool `json:"hs_connected"`
 	// SetupState is the current panel initialization state.
 	SetupState string `json:"setup_state"`

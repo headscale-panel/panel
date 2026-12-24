@@ -382,7 +382,7 @@ export default function Settings() {
                       <Button onClick={handleTestConnection} loading={testingConnection}>
                         {t.settings.headscaleConnection.testConnection}
                       </Button>
-                      <Button type="primary" onClick={handleSaveConnection} loading={savingConnection} icon={<SaveOutlined />}>
+                      <Button type="primary" data-tour-id="settings-headscale-save" onClick={handleSaveConnection} loading={savingConnection} icon={<SaveOutlined />}>
                         {t.settings.headscaleConnection.saveSettings}
                       </Button>
                     </div>

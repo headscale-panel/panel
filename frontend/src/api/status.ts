@@ -24,7 +24,7 @@ export const statusApi = {
   getSystemStatus: () =>
     request<RespType<GetSystemStatusRes>>({ url: '/status', method: 'GET' }),
 
-  /** GET /headscale/status — lightweight headscale gRPC liveness probe (requires auth). */
+  /** GET /system/health — lightweight headscale HTTP API liveness probe (requires auth). */
   getHeadscaleStatus: () =>
     request<RespType<GetHeadscaleStatusRes>>({ url: '/system/health', method: 'GET' }),
 };

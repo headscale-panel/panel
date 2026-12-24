@@ -24,7 +24,7 @@ export interface SystemStatus {
   oidc_enabled: boolean;
   /** Whether Docker-in-Docker auto-restart is enabled. */
   dind_mode: boolean;
-  /** Whether the panel can reach the Headscale gRPC service. */
+  /** Whether the panel can reach the Headscale HTTP API service. */
   hs_connected: boolean;
   /** Current panel initialization state, e.g. "initialized". */
   setup_state: string;

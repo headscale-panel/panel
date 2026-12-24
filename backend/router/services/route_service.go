@@ -33,7 +33,7 @@ type routeService struct{}
 
 var RouteService = &routeService{}
 
-// HeadscaleRoute represents a route fetched from Headscale gRPC
+// HeadscaleRoute represents a route fetched from Headscale
 type HeadscaleRoute struct {
 	ID          string `json:"id"`
 	MachineID   uint64 `json:"machine_id"`
@@ -45,7 +45,7 @@ type HeadscaleRoute struct {
 	IsExitNode  bool   `json:"is_exit_node"`
 }
 
-// ListRoutes fetches routes from all nodes in Headscale via gRPC
+// ListRoutes fetches routes from all nodes in Headscale
 func (s *routeService) ListRoutes(actorUserID uint, page, pageSize int, userFilter string, machineIDFilter string) ([]HeadscaleRoute, int64, error) {
 	return s.ListRoutesWithContext(context.Background(), actorUserID, page, pageSize, userFilter, machineIDFilter)
 }

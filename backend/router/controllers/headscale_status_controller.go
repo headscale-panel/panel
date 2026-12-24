@@ -28,7 +28,7 @@ func NewHeadscaleStatusController() *HeadscaleStatusController {
 	return &HeadscaleStatusController{}
 }
 
-// GetStatus returns the liveness status of the Headscale gRPC service.
+// GetStatus returns the liveness status of the Headscale HTTP API service.
 // It performs a lightweight probe and reports whether the server is reachable.
 // This endpoint is non-blocking; it will time out after 5 seconds internally.
 //

@@ -386,10 +386,10 @@ export default function GuideTour() {
       id: 'settings-headscale-save',
       pageKey: 'settings',
       path: '/settings',
-      targetId: 'settings-grpc-save',
+      targetId: 'settings-headscale-save',
       title: gt.settingsHeadscaleSaveTitle,
       description: gt.settingsHeadscaleSaveDesc,
-      prepare: () => window.dispatchEvent(new CustomEvent(SETTINGS_TOUR_TAB_EVENT, { detail: 'grpc' })),
+      prepare: () => window.dispatchEvent(new CustomEvent(SETTINGS_TOUR_TAB_EVENT, { detail: 'connection' })),
     },
     {
       id: 'settings-oidc-save',
