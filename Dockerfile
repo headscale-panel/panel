@@ -1,6 +1,6 @@
 ARG ALPINE_MIRROR=
 
-FROM node:26-alpine AS frontend-builder
+FROM --platform=$BUILDPLATFORM node:26-alpine AS frontend-builder
 
 ARG PNPM_VERSION=10.33.1
 RUN npm install -g "pnpm@${PNPM_VERSION}"
@@ -14,22 +14,18 @@ COPY frontend/ .
 RUN pnpm build && \
     find dist -name '*.map' -delete
 
-FROM golang:1.27-alpine AS backend-builder
+FROM --platform=$BUILDPLATFORM golang:1.27-alpine AS backend-builder
 
-ARG ALPINE_MIRROR
+ARG TARGETOS
+ARG TARGETARCH
 ARG VERSION_CODE
-
-RUN if [ -n "$ALPINE_MIRROR" ]; then \
-    sed -i "s/dl-cdn.alpinelinux.org/$ALPINE_MIRROR/g" /etc/apk/repositories; \
-    fi && \
-    apk add --no-cache gcc musl-dev
 
 WORKDIR /build
 COPY backend/go.mod backend/go.sum ./
 RUN go mod download
 
 COPY backend/ .
-RUN CGO_ENABLED=1 GOOS=linux go build \
+RUN CGO_ENABLED=0 GOOS=${TARGETOS} GOARCH=${TARGETARCH} go build \
     -ldflags="-s -w -X main.VersionCode=${VERSION_CODE}" \
     -trimpath \
     -o headscale-panel .
